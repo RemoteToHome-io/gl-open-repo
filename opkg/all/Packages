@@ -1,0 +1,12 @@
+Package: gl-open-repo-keyring
+Version: 1.0.0
+Depends: libc
+License: GPL-3.0-or-later
+Section: base
+Architecture: all
+Installed-Size: 10240
+Filename: gl-open-repo-keyring_1.0.0_all.ipk
+Size: 2789
+SHA256sum: 50f4f773f4928579ac2fe41a7a2564e4b066762c127319ea37f8f906a7b0ec87
+Description: Signing key and feed source for the gl-open-repo community package feed
+

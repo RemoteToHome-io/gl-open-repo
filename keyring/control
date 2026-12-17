@@ -1,0 +1,8 @@
+Package: gl-open-repo-keyring
+Version: @VERSION@
+Depends: libc
+License: GPL-3.0-or-later
+Section: base
+Architecture: all
+Installed-Size: @INSTALLED_SIZE@
+Description: Signing key and feed source for the gl-open-repo community package feed

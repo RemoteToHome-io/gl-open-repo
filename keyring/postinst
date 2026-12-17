@@ -1,0 +1,76 @@
+#!/bin/sh
+# POSIX sh only. Must run correctly under both dash and BusyBox ash (GL routers ship 1.33.2 or
+# 1.36.1 with per-image applet sets) -- no bashisms, and no applet this script did not already
+# depend on. No `set -e`: every operation that can fail (mkdir, a file write) is checked
+# explicitly instead, so the failure is reported with a message naming what failed, not just a
+# bare non-zero exit that `set -e` alone would have produced.
+FEED="https://gl-repo.remotetohome.io"
+R="${IPKG_INSTROOT:-}"
+
+die() {
+    printf '%s\n' "postinst: $*" >&2
+    exit 1
+}
+
+# ends_without_newline FILE: true iff FILE is non-empty and its last line has no trailing
+# newline. Uses only the POSIX `read` builtin -- no tail, wc or od. Each successful `read`
+# clears x in the loop body, so x survives the loop non-empty only when the FINAL read
+# consumed a partial, unterminated last line; an empty file or one that ends cleanly leaves x
+# empty.
+ends_without_newline() {
+    x=
+    while IFS= read -r x; do x=; done < "$1"
+    [ -n "$x" ]
+}
+
+# append_feed_line FILE LINE URL: idempotently append LINE to FILE. "Already present" means URL
+# appears ANYWHERE in the file already -- commented out, or under a different source name -- not
+# only as an exact whole-line match, so a line the user customised or disabled is left alone
+# rather than duplicated or silently re-enabled. An unrelated feed whose URL merely starts with
+# ours (e.g. a hypothetical ".../opkg/all-testing") would also count as present. That does not
+# happen as long as the feed's maintainers follow its naming rule: no other feed path is ever
+# given one of these two paths as a prefix. The rule is one the maintainers follow; nothing
+# enforces it, and this script does not check it.
+append_feed_line() {
+    f="$1"; line="$2"; url="$3"
+    mkdir -p "$(dirname "$f")" || die "could not create directory for $f"
+    if [ ! -f "$f" ]; then
+        # `printf`, not `: > "$f"`: `:` is a POSIX special builtin, and a redirection error on a
+        # special builtin is one of the cases POSIX requires a non-interactive shell to exit on
+        # immediately -- verified directly in both dash and BusyBox ash that `: > "$f" || die`
+        # never reaches `die` at all when the redirection fails; the shell exits straight from
+        # the failed redirection with its own message, not this script's. `printf` is an ordinary
+        # utility, so its redirection failure is just a normal non-zero exit `||` can catch.
+        printf '' > "$f" || die "could not create $f"
+    fi
+    if grep -qF "$url" "$f"; then
+        return 0
+    fi
+    if ends_without_newline "$f"; then
+        printf '\n' >> "$f" || die "could not write to $f (adding a missing trailing newline)"
+    fi
+    printf '%s\n' "$line" >> "$f" || die "could not write to $f"
+}
+
+have_opkg=0
+if [ -x "$R/bin/opkg" ] || [ -x "$R/usr/bin/opkg" ]; then have_opkg=1; fi
+have_apk=0
+if [ -x "$R/usr/bin/apk" ] || [ -x "$R/bin/apk" ]; then have_apk=1; fi
+
+if [ "$have_opkg" -eq 0 ] && [ "$have_apk" -eq 0 ]; then
+    die "no opkg binary (bin/opkg, usr/bin/opkg) or apk binary (usr/bin/apk, bin/apk) found under" \
+        "'${R:-/}'; refusing to write a feed source with nothing to install it"
+fi
+
+if [ "$have_opkg" -eq 1 ]; then
+    append_feed_line "$R/etc/opkg/customfeeds.conf" \
+        "src/gz gl_open_repo $FEED/opkg/all" \
+        "$FEED/opkg/all"
+fi
+if [ "$have_apk" -eq 1 ]; then
+    append_feed_line "$R/etc/apk/repositories.d/customfeeds.list" \
+        "$FEED/apk/noarch/packages.adb" \
+        "$FEED/apk/noarch/packages.adb"
+fi
+
+exit 0

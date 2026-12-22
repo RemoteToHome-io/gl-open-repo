@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gl-open-repo: a signed community package feed for GL.iNet routers</title>
+<meta name="description" content="A signed opkg and apk package feed for GL.iNet routers. Add it once, then install and update community plug-ins with the router's own package manager.">
+<style>
+  :root {
+    --bg: #fbfaf7; --ink: #1c1b19; --muted: #5d5a54; --line: #dcd8cf; --panel: #f1eee7;
+    --accent: #0b6e4f; --warn-bg: #fff4d6; --warn-line: #e0b84a; --code-bg: #1f2421; --code-ink: #e8efe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a; --ink: #e9e6df; --muted: #a39f96; --line: #2c3037; --panel: #1b1e24;
+      --accent: #5fd0a4; --warn-bg: #2b2513; --warn-line: #8a6d1c; --code-bg: #0c0e11; --code-ink: #dfe8e2;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 1.75rem; margin-bottom: 2rem; }
+  .name { font: 600 0.95rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--accent); letter-spacing: 0.02em; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0.6rem 0 0.8rem; letter-spacing: -0.01em; }
+  .lede { font-size: 1.15rem; color: var(--muted); margin: 0; }
+  h2 { font-size: 1.3rem; margin: 2.6rem 0 0.6rem; }
+  p { margin: 0.7rem 0; }
+  a { color: var(--accent); text-underline-offset: 0.15em; }
+  ol, ul { padding-left: 1.3rem; }
+  li { margin: 0.45rem 0; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.05em 0.35em; overflow-wrap: anywhere; }
+  pre {
+    background: var(--code-bg); color: var(--code-ink); border-radius: 8px; padding: 1rem 1.1rem;
+    overflow-x: auto; margin: 0.9rem 0; line-height: 1.5;
+  }
+  pre code { background: none; border: 0; padding: 0; color: inherit; overflow-wrap: normal; }
+  .note { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 0.85rem 1.1rem; margin: 1.4rem 0; }
+  .note strong { display: block; margin-bottom: 0.2rem; }
+  dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.2rem; margin: 1rem 0; }
+  dl.facts dt { color: var(--muted); }
+  dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+  footer { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="name">gl-repo.remotetohome.io</div>
+    <h1>A signed community package feed for GL.iNet routers</h1>
+    <p class="lede">Add this feed to your router once. After that, community plug-ins install and update with the
+    router's own package manager, and every package index is signed.</p>
+  </header>
+
+  <div class="note">
+    <strong>Early days.</strong>
+    The feed is live and currently carries one package: the keyring that sets it up. It has been tested on a
+    GL-MT3000 running firmware 4.11.5. Routers on the newer apk-based firmware are supported by the feed but
+    have not been tested yet.
+  </div>
+
+  <h2>Set it up</h2>
+  <p>These steps are for GL.iNet firmware 4.x, which uses <code>opkg</code>. Connect to the router over SSH as
+  <code>root</code> and run:</p>
+<pre><code>cd /tmp
+wget https://gl-repo.remotetohome.io/opkg/all/@@KEYRING_IPK_NAME@@
+sha256sum @@KEYRING_IPK_NAME@@</code></pre>
+  <p>The second command must print this value. If it prints anything else, stop.</p>
+<pre><code>@@KEYRING_IPK_SHA256@@</code></pre>
+  <p>Then install the keyring and refresh the package lists:</p>
+<pre><code>opkg install ./@@KEYRING_IPK_NAME@@
+opkg update</code></pre>
+  <p>The keyring does two things: it installs the feed's public signing keys, and it adds the feed to the
+  router's software sources. Install it from the downloaded file as shown. Recent firmware checks the feed's
+  signature, so the router cannot read the feed until it has the keys.</p>
+
+  <h2>Use it</h2>
+  <p>Packages from this feed install like any other:</p>
+<pre><code>opkg update
+opkg install &lt;package&gt;</code></pre>
+  <p>Updates arrive the same way, with <code>opkg upgrade &lt;package&gt;</code>. The feed is also listed under
+  <strong>Applications &rarr; Plug-ins &rarr; Manage Sources</strong> in the router's admin panel.</p>
+
+  <h2>Check the keys</h2>
+  <p>You do not have to take this page's word for which keys are genuine. The same fingerprints are published
+  in the project's source repository, and the keys runbook there shows how to recompute them from the files on
+  your router.</p>
+  <dl class="facts">
+    <dt>opkg key</dt><dd><code>@@USIGN_FINGERPRINT@@</code></dd>
+    <dt>apk key</dt><dd><code>@@APK_KEY_IDS@@</code></dd>
+    <dt>Keyring</dt><dd>version @@KEYRING_VERSION@@</dd>
+  </dl>
+  <p><a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/keys/FINGERPRINTS">keys/FINGERPRINTS</a>
+  &middot; <a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/docs/runbooks/keys.md">How to check a key</a></p>
+
+  <h2>Remove it</h2>
+<pre><code>opkg remove gl-open-repo-keyring</code></pre>
+  <p>Removing the keyring removes the keys but leaves the feed in the router's software sources. Delete it
+  there as well, under <strong>Manage Sources</strong>, or the router will report a signature failure for this
+  feed each time it refreshes.</p>
+
+  <h2>About</h2>
+  <p>gl-open-repo is run by <a href="https://remotetohome.io/">RemoteToHome Consulting</a>. It is free software
+  under the GNU General Public License, version 3 or later, and the source is on
+  <a href="https://github.com/RemoteToHome-io/gl-open-repo">GitHub</a>. If it is useful to you, you can
+  <a href="https://remotetohome.io/support-our-work/">support the work</a>.</p>
+  <p>This is a community project. It is not affiliated with or endorsed by GL.iNet.</p>
+
+  <footer>Published @@GENERATED_AT@@.</footer>
+</main>
+</body>
+</html>

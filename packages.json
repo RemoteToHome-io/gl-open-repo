@@ -1,6 +1,6 @@
 {
   "catalog_generated_at": null,
-  "generated_at": "2026-12-17T12:38:20Z",
+  "generated_at": "2026-12-22T05:58:06Z",
   "packages": [
     {
       "name": "gl-open-repo-keyring",
@@ -23,6 +23,24 @@
           "source_commit": "702acda6bc849d8dbfc90184e9d155cfaa7c4df0",
           "status": "published",
           "version": "1.0.0"
+        },
+        {
+          "advisory": null,
+          "bundle_sha": null,
+          "files": {
+            "apk": {
+              "path": "apk/noarch/gl-open-repo-keyring-1.0.1.apk",
+              "sha256": "2a8f5251caa701a535eda165619d06ecf55a4f33e4f3daee8a4d45f2bc5d4ee1"
+            },
+            "ipk": {
+              "path": "opkg/all/gl-open-repo-keyring_1.0.1_all.ipk",
+              "sha256": "092841be49991ccdb274ed904dbe9d1758df9e9517bcb21987f55dc170198d78"
+            }
+          },
+          "published_at": "2026-12-22T05:58:06Z",
+          "source_commit": "a3107a8e9a448151249a21b73db1ecec6d198a37",
+          "status": "published",
+          "version": "1.0.1"
         }
       ]
     }

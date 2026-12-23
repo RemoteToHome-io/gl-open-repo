@@ -27,6 +27,7 @@
   h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0.6rem 0 0.8rem; letter-spacing: -0.01em; }
   .lede { font-size: 1.15rem; color: var(--muted); margin: 0; }
   h2 { font-size: 1.3rem; margin: 2.6rem 0 0.6rem; }
+  h3 { font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
   p { margin: 0.7rem 0; }
   a { color: var(--accent); text-underline-offset: 0.15em; }
   ol, ul { padding-left: 1.3rem; }
@@ -57,15 +58,17 @@
 
   <div class="note">
     <strong>Early days.</strong>
-    The feed is live and currently carries one package: the keyring that sets it up. It has been tested on a
-    GL-MT3000 running firmware 4.11.5. Routers on the newer apk-based firmware are supported by the feed but
-    have not been tested yet.
+    The feed is live. It carries the keyring that sets it up and a first community plug-in,
+    <code>gl-fygc-helper</code>. It has been tested on a GL-MT3000 running firmware 4.11.5, which uses
+    <code>opkg</code>, and firmware 4.11.2-op25, which uses <code>apk</code>.
   </div>
 
   <h2>Set it up</h2>
-  <p>These steps are for GL.iNet firmware 4.x, which uses <code>opkg</code>.
-  <a href="https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/">Connect to the router over
-  SSH</a> as <code>root</code> and run:</p>
+  <p><a href="https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/">Connect to the router over
+  SSH</a> as <code>root</code>. GL.iNet firmware 4.x uses <code>opkg</code>; the newer op25 firmware uses
+  <code>apk</code> and has no <code>opkg</code> command. Follow the steps for the one your router has.</p>
+
+  <h3>Firmware 4.x (opkg)</h3>
 <pre><code>cd /tmp
 wget https://gl-repo.remotetohome.io/opkg/all/@@KEYRING_IPK_NAME@@
 sha256sum @@KEYRING_IPK_NAME@@</code></pre>
@@ -78,11 +81,27 @@ opkg update</code></pre>
   router's software sources. Install it from the downloaded file as shown. Recent firmware checks the feed's
   signature, so the router cannot read the feed until it has the keys.</p>
 
+  <h3>op25 firmware (apk)</h3>
+<pre><code>cd /tmp
+wget https://gl-repo.remotetohome.io/apk/noarch/@@KEYRING_APK_NAME@@
+sha256sum @@KEYRING_APK_NAME@@</code></pre>
+  <p>The second command must print this value. If it prints anything else, stop.</p>
+<pre><code>@@KEYRING_APK_SHA256@@</code></pre>
+  <p>Then install the keyring and refresh the package lists:</p>
+<pre><code>apk add --allow-untrusted ./@@KEYRING_APK_NAME@@
+apk update</code></pre>
+  <p><code>--allow-untrusted</code> is needed for this one file only: the router does not have the feed's key
+  yet, which is why the checksum above matters. Everything installed from the feed afterwards is checked
+  against its signed index and needs no such option.</p>
+
   <h2>Use it</h2>
   <p>Packages from this feed install like any other:</p>
 <pre><code>opkg update
 opkg install &lt;package&gt;</code></pre>
-  <p>Updates arrive the same way, with <code>opkg upgrade &lt;package&gt;</code>. The feed is also listed under
+  <p>On op25 firmware:</p>
+<pre><code>apk update
+apk add &lt;package&gt;</code></pre>
+  <p>With <code>opkg</code>, updates arrive the same way, with <code>opkg upgrade &lt;package&gt;</code>. The feed is also listed under
   <strong>Applications &rarr; Plug-ins &rarr; Manage Sources</strong> in the router's admin panel.</p>
 
   <h2>Check the keys</h2>
@@ -99,6 +118,8 @@ opkg install &lt;package&gt;</code></pre>
 
   <h2>Remove it</h2>
 <pre><code>opkg remove gl-open-repo-keyring</code></pre>
+  <p>On op25 firmware:</p>
+<pre><code>apk del gl-open-repo-keyring</code></pre>
   <p>Removing the keyring removes the keys but leaves the feed in the router's software sources. Delete it
   there as well, under <strong>Manage Sources</strong>, or the router will report a signature failure for this
   feed each time it refreshes.</p>

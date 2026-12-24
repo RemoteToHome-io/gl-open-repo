@@ -96,8 +96,9 @@ upgraded FYGC from this feed to its next release (2026-12-24).
 with "Remove dependencies" off it removed FYGC and nothing else, and ran the package's removal script.
 The page listed FYGC under Installed only while the feed's source was present.
 
-Not tested in the Admin Panel on any firmware: **Update** on the three `opkg` builds added on
-2026-12-24, and setting up the feed with the keyring package on firmware that checks index signatures.
+The three `opkg` runs of 2026-12-24 did not test **Update** from the Admin Panel. Setting up the feed
+from the Admin Panel with the keyring package has not been tested on firmware that checks index
+signatures.
 
 </details>
 

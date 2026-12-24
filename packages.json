@@ -1,6 +1,6 @@
 {
   "catalog_generated_at": null,
-  "generated_at": "2026-12-24T04:49:58Z",
+  "generated_at": "2026-12-24T05:06:54Z",
   "packages": [
     {
       "name": "gl-open-repo-keyring",
@@ -83,6 +83,24 @@
           "source_commit": "e55a70deb15b5addd231cab2a9f4b71e75920f27",
           "status": "published",
           "version": "1.0.1-1"
+        },
+        {
+          "advisory": null,
+          "bundle_sha": null,
+          "files": {
+            "apk": {
+              "path": "apk/noarch/gl-fygc-helper-1.0.2-r1.apk",
+              "sha256": "50ae5da181e27d9bc888232ecdf5993c2cd942b92b680f8bfa467f10f238caf7"
+            },
+            "ipk": {
+              "path": "opkg/all/gl-fygc-helper_1.0.2-1_all.ipk",
+              "sha256": "d7bda845860fc395fce6daa66b1d501f6fb2ae15e9f4c11b5d2afbeb4f798aa1"
+            }
+          },
+          "published_at": "2026-12-24T05:06:54Z",
+          "source_commit": "834104fe3ad2171081d05f24210fa0df99303603",
+          "status": "published",
+          "version": "1.0.2-1"
         }
       ]
     }

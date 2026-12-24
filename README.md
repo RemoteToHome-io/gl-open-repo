@@ -70,6 +70,9 @@ Each row is one set of observations on the firmware named. Do not read a row as 
 models or versions. "This project" means gl-open-repo's own tests. "FYGC Helper tests" means the
 FYGC Helper project's own tests, which this project has not rerun.
 
+<details>
+<summary><strong>Show the test record</strong></summary>
+
 | Router and firmware | Package manager | Observed from the command line | Observed in the GL Admin Panel | Observed by | Date |
 | --- | --- | --- | --- | --- | --- |
 | GL-MT3000, 4.11.5 | `opkg`, checks index signatures | Keyring installed from the downloaded file. Feed refresh passes the signature check. Feed rejected (lists nothing) when the key is absent. Keyring upgraded by name with `opkg upgrade`. FYGC reinstalled by name from the feed. | Nothing recorded in this test. | This project | 2026-12-21 to 12-23 |
@@ -87,6 +90,8 @@ upgraded FYGC from this feed to its next release (2026-12-24).
 4.11.2-op25 (2026-12-24): with "Remove dependencies" off it removed FYGC and nothing else, and ran the
 package's removal script. The page listed FYGC under Installed only while the feed's source was present.
 Uninstalling from the Admin Panel has not been tested on `opkg` firmware.
+
+</details>
 
 ### Updating packages
 

@@ -1,6 +1,12 @@
-# gl-open-repo
+<h1 align="center">gl-open-repo: Open-Source Community Plug-ins for GL.iNet Routers</h1>
 
-**Open-source community plug-ins for GL.iNet routers, from one signed software source.**
+<p align="center"><strong>Open-source community plug-ins for GL.iNet routers, from one signed software source.</strong></p>
+
+<p align="center">
+  <a href="https://gl-repo.remotetohome.io/#setup"><img src="docs/images/badge-setup.svg" alt="Website: setup guide"></a>
+  <a href="#what-is-in-the-feed"><img src="docs/images/badge-packages.svg" alt="Packages: IPK and APK"></a>
+  <a href="LICENSE"><img src="docs/images/badge-license.svg" alt="License: GPL-3.0-or-later"></a>
+</p>
 
 gl-open-repo is a free, independent package repository (a "feed") run by
 [RemoteToHome Consulting](https://remotetohome.io/). It adds selected community software beside

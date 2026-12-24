@@ -7,73 +7,147 @@
 <meta name="description" content="A signed opkg and apk package feed for GL.iNet routers. Add it once, then install and update community plug-ins with the router's own package manager.">
 <style>
   :root {
-    --bg: #fbfaf7; --ink: #1c1b19; --muted: #5d5a54; --line: #dcd8cf; --panel: #f1eee7;
-    --accent: #0b6e4f; --warn-bg: #fff4d6; --warn-line: #e0b84a; --code-bg: #1f2421; --code-ink: #e8efe9;
+    --o: #FF9200; --a: #4249de; --t: #252525; --m: #5C5C5C; --l: #d9d9d9; --bg: #F6F6F6; --page: #ffffff;
+    --tint: #fffaf2; --tint2: #fff6e8; --btn-alt: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #14161a; --ink: #e9e6df; --muted: #a39f96; --line: #2c3037; --panel: #1b1e24;
-      --accent: #5fd0a4; --warn-bg: #2b2513; --warn-line: #8a6d1c; --code-bg: #0c0e11; --code-ink: #dfe8e2;
+      --a: #9aa0ff; --t: #ececec; --m: #a8a8a8; --l: #3a3a3a; --bg: #222325; --page: #17181a;
+      --tint: #2a2318; --tint2: #2f2616; --btn-alt: #17181a;
     }
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    margin: 0; background: var(--page); color: var(--t);
+    font: 500 1.1rem/1.6 "IBM Plex Sans", IBMPlexSans, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   }
-  main { max-width: 46rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
-  header { border-bottom: 1px solid var(--line); padding-bottom: 1.75rem; margin-bottom: 2rem; }
-  .name { font: 600 0.95rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--accent); letter-spacing: 0.02em; }
-  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0.6rem 0 0.8rem; letter-spacing: -0.01em; }
-  .lede { font-size: 1.15rem; color: var(--muted); margin: 0; }
-  h2 { font-size: 1.3rem; margin: 2.6rem 0 0.6rem; }
-  h3 { font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
-  p { margin: 0.7rem 0; }
-  a { color: var(--accent); text-underline-offset: 0.15em; }
-  ol, ul { padding-left: 1.3rem; }
-  li { margin: 0.45rem 0; }
-  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
-  code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.05em 0.35em; overflow-wrap: anywhere; }
+  main { max-width: 52rem; margin: 0 auto; padding: 2.25rem 1.25rem 4rem; }
+  h1, h2, h3 { font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; color: var(--t); }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 0.75rem; text-align: center; text-wrap: balance; }
+  h2 {
+    font-size: 1.45rem; line-height: 1.3; margin: 3rem 0 1rem; padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--l); position: relative; scroll-margin-top: 1rem;
+  }
+  h2::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 3.5rem; height: 3px; background: var(--o); }
+  h3 { font-size: 1.12rem; line-height: 1.35; margin: 2.25rem 0 0.75rem; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--a); }
+  code, pre { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 0.88rem; }
+  :not(pre) > code {
+    background: var(--bg); border: 1px solid var(--l); border-radius: 4px; padding: 0.05rem 0.3rem;
+    overflow-wrap: anywhere;
+  }
   pre {
-    background: var(--code-bg); color: var(--code-ink); border-radius: 8px; padding: 1rem 1.1rem;
-    overflow-x: auto; margin: 0.9rem 0; line-height: 1.5;
+    background: var(--bg); border: 1px solid var(--l); border-radius: 6px; margin: 0.6rem 0 1.1rem;
+    padding: 0.85rem 1rem; overflow-x: auto; line-height: 1.6;
   }
-  pre code { background: none; border: 0; padding: 0; color: inherit; overflow-wrap: normal; }
-  .note { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 0.85rem 1.1rem; margin: 1.4rem 0; }
-  .note strong { display: block; margin-bottom: 0.2rem; }
-  dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.2rem; margin: 1rem 0; }
-  dl.facts dt { color: var(--muted); }
-  dl.facts dd { margin: 0; overflow-wrap: anywhere; }
-  footer { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; }
+  pre.hash { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hero { text-align: center; border-bottom: 1px solid var(--l); padding-bottom: 1.75rem; margin-bottom: 1.75rem; }
+  .tag { font-size: 1.1rem; font-weight: 700; margin: 0 0 1.1rem; }
+  .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 0 0 1.4rem; }
+  .badge {
+    display: inline-flex; height: 28px; font: 11px/28px Verdana, Geneva, sans-serif; letter-spacing: 1px;
+    text-transform: uppercase; color: #fff; text-decoration: none; white-space: nowrap;
+  }
+  .badge span { padding: 0 0.75rem; background: #555; color: #fff; }
+  .badge b { padding: 0 0.75rem; font-weight: 700; color: #fff; text-transform: none; }
+  .badge.rel b { background: #0079b9; }
+  .badge.pkg b { background: #007f80; }
+  .badge.lic b { background: #507d00; }
+  .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 0; }
+  .btn {
+    display: inline-block; padding: 0.75rem 1.3rem; border-radius: 4px; text-decoration: none;
+    font: 600 0.9rem/1.2 Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif;
+    border: 2px solid var(--o); background: var(--o); color: #fff;
+  }
+  .btn.alt { background: var(--btn-alt); color: var(--t); }
+  .support { font-size: 0.9rem; line-height: 1.55; color: var(--m); max-width: 36rem; margin: 1.4rem auto 0; text-align: center; }
+  .announce {
+    display: inline-block; margin: 0 0 0.5rem; padding: 0.3rem 0.8rem; border-left: 3px solid var(--o);
+    border-radius: 0 4px 4px 0; background: var(--tint); font-weight: 600; font-size: 0.9rem;
+  }
+  .choose {
+    border-left: 4px solid var(--o); border-radius: 0 6px 6px 0; padding: 1.1rem 1.25rem 0.4rem;
+    margin: 1.25rem 0 1.5rem; background: var(--tint);
+  }
+  .choose h3 { margin-top: 0; }
+  .notice {
+    border-left: 4px solid var(--o); background: var(--tint2); padding: 1rem 1.25rem;
+    border-radius: 0 6px 6px 0; margin: 1.25rem 0;
+  }
+  .notice p:last-child { margin-bottom: 0; }
+  table { border-collapse: collapse; margin: 0 0 1rem; font-size: 0.95rem; }
+  th, td { border: 1px solid var(--l); padding: 0.5rem 0.85rem; text-align: left; vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  td code { white-space: nowrap; overflow-wrap: normal; }
+  .scroll { overflow-x: auto; }
+  dl {
+    display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; margin: 0 0 1rem;
+    border: 1px solid var(--l); border-radius: 6px; overflow: hidden;
+  }
+  dt, dd { margin: 0; padding: 0.65rem 1rem; border-bottom: 1px solid var(--l); overflow-wrap: anywhere; }
+  dt { background: var(--bg); font-weight: 600; }
+  dl > :nth-last-child(-n+2) { border-bottom: 0; }
+  .relnote { font-size: 0.85rem; color: var(--m); margin-top: 3rem; border-top: 1px solid var(--l); padding-top: 1rem; }
+  @media (max-width: 600px) {
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.25rem; }
+    .badge { height: 24px; font-size: 10px; line-height: 24px; letter-spacing: 0.5px; }
+    .badge span, .badge b { padding: 0 0.5rem; }
+    dl { grid-template-columns: 1fr; }
+    dt { border-bottom: 0; padding-bottom: 0.2rem; }
+    dd { padding-top: 0.2rem; }
+    dl > :nth-last-child(2) { border-bottom: 0; }
+    .btn { width: 100%; text-align: center; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div class="name">gl-repo.remotetohome.io</div>
-    <h1>A signed community package feed for GL.iNet routers</h1>
-    <p class="lede">Add this feed to your router once. After that, community plug-ins install and update with the
-    router's own package manager, and every package index is signed.</p>
-  </header>
-
-  <div class="note">
-    <strong>Early days.</strong>
-    The feed is live. It carries the keyring that sets it up and a first community plug-in,
-    <code>gl-fygc-helper</code>. It has been tested on a GL-MT3000 running firmware 4.11.5, which uses
-    <code>opkg</code>, and firmware 4.11.2-op25, which uses <code>apk</code>.
+  <div class="hero">
+    <h1>gl-open-repo: a Signed Community Package Feed for GL.iNet Routers</h1>
+    <p class="tag">Add the feed once. Install and update community plug-ins with the router's own package manager.</p>
+    <p class="badges">
+      <a class="badge rel" href="#keys"><span>Keyring</span><b>v1.0.2</b></a>
+      <a class="badge pkg" href="#setup"><span>Packages</span><b>IPK / APK</b></a>
+      <a class="badge lic" href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/LICENSE"><span>License</span><b>GPL-3.0+</b></a>
+    </p>
+    <p class="btns">
+      <a class="btn" href="#setup">Set Up the Feed</a>
+      <a class="btn alt" href="https://github.com/RemoteToHome-io/gl-open-repo">GitHub Project</a>
+      <a class="btn alt" href="#keys">Check the Keys</a>
+    </p>
+    <p class="support">Every package index in this feed is signed, for both <code>opkg</code> and <code>apk</code>.
+    The setup steps below install the feed's public keys and add it to the router's software sources.</p>
   </div>
 
-  <h2>Set it up</h2>
-  <p><a href="https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/">Connect to the router over
-  SSH</a> as <code>root</code>. GL.iNet firmware 4.x uses <code>opkg</code>; the newer op25 firmware uses
-  <code>apk</code> and has no <code>opkg</code> command. Follow the steps for the one your router has.</p>
+  <p class="announce">Early days: tested on a GL-MT3000 with firmware 4.11.5 (opkg) and 4.11.2-op25 (apk).</p>
+
+  <h2 id="packages">What is in the feed</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Package</th><th>What it is</th></tr>
+    <tr><td><code>gl-open-repo-keyring</code></td><td>The feed's public signing keys and its entry in the router's
+    software sources. Installed by the setup steps below.</td></tr>
+    <tr><td><code>gl-fygc-helper</code></td><td><a href="https://remotetohome.io/tools/fygc/">FYGC Helper</a>:
+    persistently remove or restore GoodCloud components on your router.</td></tr>
+  </table>
+  </div>
+
+  <h2 id="setup">Set it up</h2>
+  <div class="choose">
+    <h3>Which steps do I need?</h3>
+    <p>GL.iNet firmware 4.x uses <code>opkg</code>. The newer op25 firmware uses <code>apk</code> and has no
+    <code>opkg</code> command. <a href="https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/">Connect
+    to the router over SSH</a> as <code>root</code> and follow the steps for the one your router has.</p>
+  </div>
 
   <h3>Firmware 4.x (opkg)</h3>
 <pre><code>cd /tmp
 wget https://gl-repo.remotetohome.io/opkg/all/gl-open-repo-keyring_1.0.2_all.ipk
 sha256sum gl-open-repo-keyring_1.0.2_all.ipk</code></pre>
   <p>The second command must print this value. If it prints anything else, stop.</p>
-<pre><code>f6496308000283c1a48993d11f815d9e5164b345f79a63bfc74419d18247d500</code></pre>
+<pre class="hash"><code>f6496308000283c1a48993d11f815d9e5164b345f79a63bfc74419d18247d500</code></pre>
   <p>Then install the keyring and refresh the package lists:</p>
 <pre><code>opkg install ./gl-open-repo-keyring_1.0.2_all.ipk
 opkg update</code></pre>
@@ -86,29 +160,49 @@ opkg update</code></pre>
 wget https://gl-repo.remotetohome.io/apk/noarch/gl-open-repo-keyring-1.0.2.apk
 sha256sum gl-open-repo-keyring-1.0.2.apk</code></pre>
   <p>The second command must print this value. If it prints anything else, stop.</p>
-<pre><code>058c6c68ffcccdb2003ab2cc651d997228b2d8f2eed3ff2bf6575f39c65d8c31</code></pre>
-  <p>Then install the keyring and refresh the package lists:</p>
+<pre class="hash"><code>058c6c68ffcccdb2003ab2cc651d997228b2d8f2eed3ff2bf6575f39c65d8c31</code></pre>
+  <p>Then install the keyring, refresh the package lists and register the keyring by name:</p>
 <pre><code>apk add --allow-untrusted ./gl-open-repo-keyring-1.0.2.apk
-apk update</code></pre>
+apk update
+apk add gl-open-repo-keyring</code></pre>
   <p><code>--allow-untrusted</code> is needed for this one file only: the router does not have the feed's key
   yet, which is why the checksum above matters. Everything installed from the feed afterwards is checked
   against its signed index and needs no such option.</p>
+  <p>The last command changes nothing on disk. A package installed from a file is tied to that exact file;
+  registering it by name lets the router follow the feed for it from then on.</p>
 
-  <h2>Use it</h2>
-  <p>Packages from this feed install like any other:</p>
-<pre><code>opkg update
-opkg install &lt;package&gt;</code></pre>
-  <p>On op25 firmware:</p>
+  <h2 id="use">Use it</h2>
+  <p>Packages from this feed install like any other.</p>
+  <div class="scroll">
+  <table>
+    <tr><th></th><th>Firmware 4.x (opkg)</th><th>op25 firmware (apk)</th></tr>
+    <tr><th>Refresh</th><td><code>opkg update</code></td><td><code>apk update</code></td></tr>
+    <tr><th>Install</th><td><code>opkg install &lt;package&gt;</code></td><td><code>apk add &lt;package&gt;</code></td></tr>
+    <tr><th>Update</th><td><code>opkg upgrade &lt;package&gt;</code></td><td><code>apk add -u &lt;package&gt;</code></td></tr>
+  </table>
+  </div>
+  <p>On firmware 4.x you can also install and update the feed's packages in the router's admin panel, under
+  <strong>Applications &rarr; Plug-ins</strong>. The feed itself is listed there under
+  <strong>Manage Sources</strong>.</p>
+  <div class="notice">
+    <p><strong>Updating on op25: use the command line.</strong> On the op25 build we tested (GL-MT3000,
+    4.11.2-op25), the Plug-ins page's Update button reported success but left the old version installed.
+    <code>apk add -u &lt;package&gt;</code> updates it.</p>
+  </div>
+  <p>A plug-in with its own updater, such as FYGC Helper, can also update itself. Both routes install the
+  same files.</p>
+
+  <h2 id="upgrade">After a firmware upgrade</h2>
+  <p>A firmware upgrade with <strong>Keep Settings</strong> keeps the feed and its keys. On op25 the router
+  forgets that the keyring package is installed. Register it again once:</p>
 <pre><code>apk update
-apk add &lt;package&gt;</code></pre>
-  <p>With <code>opkg</code>, updates arrive the same way, with <code>opkg upgrade &lt;package&gt;</code>. The feed is also listed under
-  <strong>Applications &rarr; Plug-ins &rarr; Manage Sources</strong> in the router's admin panel.</p>
+apk add gl-open-repo-keyring</code></pre>
 
-  <h2>Check the keys</h2>
+  <h2 id="keys">Check the keys</h2>
   <p>You do not have to take this page's word for which keys are genuine. The same fingerprints are published
   in the project's source repository, and the keys runbook there shows how to recompute them from the files on
   your router.</p>
-  <dl class="facts">
+  <dl>
     <dt>opkg key</dt><dd><code>c286e93e57eb5783</code></dd>
     <dt>apk key</dt><dd><code>11dd7253ededdeba5aaf9d633eb34f02</code></dd>
     <dt>Keyring</dt><dd>version 1.0.2</dd>
@@ -116,22 +210,25 @@ apk add &lt;package&gt;</code></pre>
   <p><a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/keys/FINGERPRINTS">keys/FINGERPRINTS</a>
   &middot; <a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/docs/runbooks/keys.md">How to check a key</a></p>
 
-  <h2>Remove it</h2>
-<pre><code>opkg remove gl-open-repo-keyring</code></pre>
-  <p>On op25 firmware:</p>
-<pre><code>apk del gl-open-repo-keyring</code></pre>
+  <h2 id="remove">Remove it</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Firmware 4.x (opkg)</th><th>op25 firmware (apk)</th></tr>
+    <tr><td><code>opkg remove gl-open-repo-keyring</code></td><td><code>apk del gl-open-repo-keyring</code></td></tr>
+  </table>
+  </div>
   <p>Removing the keyring removes the keys but leaves the feed in the router's software sources. Delete it
   there as well, under <strong>Manage Sources</strong>, or the router will report a signature failure for this
   feed each time it refreshes.</p>
 
-  <h2>About</h2>
+  <h2 id="about">About</h2>
   <p>gl-open-repo is run by <a href="https://remotetohome.io/">RemoteToHome Consulting</a>. It is free software
   under the GNU General Public License, version 3 or later, and the source is on
   <a href="https://github.com/RemoteToHome-io/gl-open-repo">GitHub</a>. If it is useful to you, you can
   <a href="https://remotetohome.io/support-our-work/">support the work</a>.</p>
   <p>This is a community project. It is not affiliated with or endorsed by GL.iNet.</p>
 
-  <footer>Published 2026-12-23T09:00:36Z.</footer>
+  <p class="relnote">Published 2026-12-24T04:49:58Z.</p>
 </main>
 </body>
 </html>

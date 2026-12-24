@@ -152,10 +152,13 @@ A rotation replaces the apk key. It runs in five steps:
   overlap period is for. Whoever holds the stolen key can use that same window to publish their
   own signed "keyring update." This procedure does not defend against that. The only mitigation is
   checking a key's fingerprint against a source outside this feed, and that check is not built.
-- The usign key is not rotated by this procedure. GL's opkg firmware does not check any package
-  index signature unless `check_signature` is turned on in `/etc/opkg.conf`, which this feed does
-  not require and does not set — so today, rotating the usign key would not change what is
-  actually enforced on a router.
+- The usign key is not rotated by this procedure, and no procedure for rotating it is defined.
+  Whether a router checks the opkg index signature depends on its firmware: opkg checks it only
+  when `check_signature` is set in `/etc/opkg.conf`. This feed does not set it; the firmware does or
+  does not. GL-MT3000 firmware 4.11.5 sets it and refuses this feed's index without the key.
+  Firmware 4.8.4 (GL-AXT1800), 4.9.2 (GL-MT3600BE) and 4.11.0 (GL-MT3000) did not set it. So on
+  firmware that checks, a router that lacks a new usign key would refuse the feed until its owner
+  installs a keyring that carries it.
 
 ## 6. Retired Keys
 
@@ -226,15 +229,25 @@ opkg-only firmware).
 These are known limitations, not promises to fix:
 
 - **Removing the keyring package leaves its feed line in place.** There is no companion step that
-  removes the feed line on uninstall. On 25.12-based (apk) firmware, the key file is removed along
-  with the package, so the dangling feed line then fails as UNTRUSTED — there is no valid key left
-  to check it against — until the keyring package is reinstalled.
-- **A 4.x-to-25.12 keep-settings upgrade preserves the keys but not the apk feed line.** The keys
-  survive the upgrade. The apk feed line does not, because 4.x firmware has no apk package manager
-  to write it for in the first place. After such an upgrade, add the apk source by hand, or
-  reinstall the keyring package on the new firmware.
-- **On 4.x, trust in the feed depends on the router's own download tool validating the feed's TLS
-  certificate**, since opkg there checks no index signature unless `check_signature` is set, which
-  this feed does not require (section 5). `lab-tests.md` section 9 step 7 records how opkg fetches
-  and whether that tool refuses a certificate issued for a different name (a name check, with a
-  negative control); it does not test an untrusted or expired certificate chain.
+  removes the feed line on uninstall. The key files are removed along with the package. On apk
+  firmware the dangling feed line then fails as UNTRUSTED, and on opkg firmware that checks
+  signatures (seen on GL-MT3000 4.11.5) the feed fails its signature check and lists no packages.
+  Either way there is no valid key left to check the index against, until the keyring package is
+  reinstalled from a downloaded file. Delete the source under **Manage Sources** as well if you
+  mean to stop using the feed.
+- **On apk firmware, a firmware upgrade with Keep Settings can drop the keyring's package
+  registration.** On a GL-MT3000 with 4.11.2-op25 the keys and the feed line were kept, the feed
+  still verified, and the router no longer listed the keyring as installed. Running
+  `apk add gl-open-repo-keyring` registered it again.
+- **A Keep Settings upgrade from opkg firmware to apk firmware (an op25 build) preserves the keys
+  but not the apk feed line.** The keys survive the upgrade. The apk feed line does not, because
+  on opkg firmware the keyring never wrote one: there was no apk package manager to write it for.
+  After such an upgrade, add the apk source by hand, or reinstall the keyring package on the new
+  firmware. This follows from how the keyring is built; it has not been tested on a router.
+- **On opkg firmware that does not set `check_signature`, trust in the feed depends on the
+  router's own download tool validating the feed's TLS certificate**, since opkg there checks no
+  index signature (section 5 lists which firmware was seen to set it). Firmware that does set it
+  checks `Packages.sig` against the keys in `/etc/opkg/keys/` on every refresh. `lab-tests.md`
+  section 9 step 7 records how opkg fetches and whether that tool refuses a certificate issued for
+  a different name (a name check, with a negative control); it does not test an untrusted or
+  expired certificate chain.

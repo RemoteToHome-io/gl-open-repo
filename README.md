@@ -1,6 +1,6 @@
-<h1 align="center">gl-open-repo: Open-Source Community Plug-ins for GL.iNet Routers</h1>
+<h1 align="center">gl-open-repo: Signed Community Package Repository for GL.iNet Routers</h1>
 
-<p align="center"><strong>Open-source community plug-ins for GL.iNet routers, from one signed software source.</strong></p>
+<p align="center"><strong>Open-source community plug-ins for GL.iNet routers. Set it up once, then install and update them by name.</strong></p>
 
 <p align="center">
   <a href="https://gl-repo.remotetohome.io/#setup"><img src="docs/images/badge-setup.svg" alt="Website: setup guide"></a>

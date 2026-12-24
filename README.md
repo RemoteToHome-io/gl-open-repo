@@ -1,0 +1,209 @@
+# gl-open-repo
+
+**Open-source community plug-ins for GL.iNet routers, from one signed software source.**
+
+gl-open-repo is a free, independent package repository (a "feed") run by
+[RemoteToHome Consulting](https://remotetohome.io/). It adds selected community software beside
+GL.iNet's own sources. It does not replace those sources, and it does not replace your firmware.
+
+It is for GL.iNet router owners who want to install community plug-ins by name, with fewer manual
+downloads and one place to get several of them. You choose what to install.
+
+After a one-time setup, you can install and update packages from the command line with `opkg` or
+`apk`. Support in the GL.iNet Admin Panel (**Applications → Plug-ins**) depends on the firmware.
+Check [what has been tested](#tested-routers-and-firmware) before you rely on it.
+
+This is not an official GL.iNet project. It is not affiliated with or endorsed by GL.iNet.
+
+## Set it up
+
+Follow the **[setup guide on the website](https://gl-repo.remotetohome.io/#setup)**. It has the
+current install steps, file names and SHA-256 checksums. They change with releases, so they are not
+copied here.
+
+Setup is over SSH as root: you download the keyring package, check its checksum and install it.
+That path was tested on the GL-MT3000 with firmware 4.11.5 (`opkg`) and 4.11.2-op25 (`apk`). The
+keyring adds the feed and its public signing keys to your router.
+
+## What is in the feed
+
+Read from the live indexes on 2026-12-24. All packages are architecture-independent (`all` /
+`noarch`), so one feed serves every model. That does not mean every package has been tested on every
+model.
+
+### Plug-ins
+
+| Package | Version | What it does | Links |
+| --- | --- | --- | --- |
+| `gl-fygc-helper` | 1.0.2-1 (apk: 1.0.2-r1) | FYGC Helper: persistently remove or restore GoodCloud components on the router. Adds controls to the GL Admin Panel. | [Website](https://remotetohome.io/tools/fygc/), [source and docs](https://github.com/RemoteToHome-io/gl-fygc-helper), [issues](https://github.com/RemoteToHome-io/gl-fygc-helper/issues). GPL-3.0-or-later. |
+
+Before you install FYGC Helper:
+
+- Installing it leaves GoodCloud installed until you choose **Remove GoodCloud**.
+- If you delete FYGC while GoodCloud is removed, GoodCloud stays removed. Restore GoodCloud first
+  if you want it back.
+- FYGC also has its own built-in updater. The feed and that updater install the same files.
+- Read FYGC's own [README](https://github.com/RemoteToHome-io/gl-fygc-helper#readme) before you
+  install it.
+
+### Setup infrastructure
+
+| Package | Version | What it does |
+| --- | --- | --- |
+| `gl-open-repo-keyring` | 1.0.2 | Installs the feed's public signing keys and its entry in the router's software sources. It is not a plug-in. Its source is in this repository. |
+
+### Planned
+
+- **[gl-tailscale-fix](https://github.com/RemoteToHome-io/gl-tailscale-fix)** will be added soon:
+  Tailscale enhancements for GL.iNet routers. It is not in the feed yet.
+- Other packages are to be decided.
+
+## Tested routers and firmware
+
+Each row is one set of observations on the firmware named. Do not read a row as covering other
+models or versions. "This project" means gl-open-repo's own tests. "FYGC Helper tests" means the
+FYGC Helper project's own tests, which this project has not rerun.
+
+| Router and firmware | Package manager | Observed from the command line | Observed in the GL Admin Panel | Observed by | Date |
+| --- | --- | --- | --- | --- | --- |
+| GL-MT3000, 4.11.5 | `opkg`, checks index signatures | Keyring installed from the downloaded file. Feed refresh passes the signature check. Feed rejected (lists nothing) when the key is absent. Keyring upgraded by name with `opkg upgrade`. FYGC reinstalled by name from the feed. | Nothing recorded in this test. | This project | 2026-12-21 to 12-23 |
+| GL-MT3000, 4.11.5 | `opkg` | `opkg upgrade` from the feed. Also seen in the same tests: FYGC self-update between feed upgrades; FYGC's Notify mode and GoodCloud removal preserved across upgrades. | Installed a feed package and upgraded it to a newer version. | FYGC Helper tests, on a private test feed built with the same tools | 2026-12-23 |
+| GL-MT3600BE, 4.9.2 | `opkg`, does not check index signatures | Nothing recorded in this test. | Source added (**Manage Sources → Add Custom Software Source**), **Refresh**, keyring installed from the Plug-ins page with no key present beforehand. | This project | 2026-12-22 |
+| GL-MT3000, 4.11.2-op25 | `apk` (apk-tools 3.0.5) | Keyring file refused without `--allow-untrusted`, installs with it. `apk update` accepts the signed index and rejects it when the feed's key is removed. `apk add gl-fygc-helper` by name installs without `--allow-untrusted`. | Nothing recorded in this test. | This project | 2026-12-23 |
+| GL-MT3000, 4.11.2-op25 | `apk` | A package installed from a file is pinned to that file in apk's world list. `apk upgrade <name>` then reports OK without upgrading. `apk add <name>` clears the pin without replacing the package. `apk add -u <name>` upgraded a pinned package. After a Keep Settings reinstall the keyring's package record was gone while keys and the source line survived; `apk add gl-open-repo-keyring` restored it with no leftover files. An older feed version did not downgrade. | Nothing recorded in this test. | FYGC Helper tests | 2026-12-23 |
+| GL-MT3000, 4.11.2-op25 | `apk` | Nothing recorded in this test. | **Update** for a feed package reported "Installation succeeded" and left the old version installed. From reading the firmware's Plug-ins handler, not from a run: it runs only `apk add --force-overwrite '<name>'`, which does not upgrade an installed package. | FYGC Helper tests | 2026-12-23 |
+
+Two more observations from the FYGC Helper tests on the GL-MT3000 with 4.11.2-op25: **Install** from the
+Admin Panel, by name from this feed, worked (2026-12-23); and `apk upgrade gl-fygc-helper` over SSH
+upgraded FYGC from this feed to its next release (2026-12-24).
+
+Uninstalling a feed package from the Admin Panel has not been tested on any firmware.
+
+### Updating packages
+
+Refreshing the package list is not the same as upgrading a package.
+
+| Task | `opkg` | `apk` (op25) |
+| --- | --- | --- |
+| Refresh the package list | `opkg update` | `apk update` |
+| Install a package | `opkg install <package>` | `apk add <package>` |
+| Update a package | `opkg upgrade <package>` | `apk add <package>`, then `apk upgrade <package>` |
+| Remove a plug-in | `opkg remove <package>` | `apk del <package>` |
+
+On `apk`, run `apk add <package>` first and then `apk upgrade <package>`. The first command changes
+nothing unless the package was last installed from a file; then it clears the tie to that file, which
+otherwise makes `apk upgrade` report OK without updating. `apk add -u <package>` also updates a
+package, but in a local test with apk-tools 3.0.8 it updated the package's dependencies as well, so it
+is not the general advice here.
+
+On the op25 build tested, the Admin Panel's Update button did not update. Use the command line, then
+check the installed version.
+
+Update feed packages by name. Do not run a blanket upgrade of everything on the router. GL.iNet's
+[Plug-ins guide](https://docs.gl-inet.com/router/en/4/interface_guide/plugins/) says not to update
+the plug-ins pre-installed by its firmware.
+
+## How it works
+
+1. Each plug-in's `ipk` is its author's own release file, pinned by SHA-256 when it is added.
+   Plug-ins are not rebuilt from source. The keyring package is built from the
+   [`keyring/`](keyring/) folder of this repository.
+2. For `apk`, the feed's tooling derives the package from that `ipk`, with the same contents.
+3. The maintainer signs each release by hand. There is a signed index for each package manager:
+   `Packages.sig` for `opkg` (usign, Ed25519) and `packages.adb` for `apk` (ECDSA P-256).
+4. GitHub Pages serves the files at <https://gl-repo.remotetohome.io/>.
+5. The `gl-open-repo-keyring` package puts the public keys and the source entry on your router.
+
+Before each publish, the previously published files are re-verified against the last recorded
+release. After each publish, every served file is fetched back and compared with what was signed.
+A published version is never replaced. The indexes list the newest version of each package, and
+older files stay downloadable.
+
+## What you are trusting
+
+**Installing a package gives its install scripts root on your router.** Choose packages with that in
+mind.
+
+- **Signature checks depend on your firmware.** The `apk` build tested (GL-MT3000, 4.11.2-op25)
+  checks the index signature on every refresh. `opkg` checks it only when `option check_signature`
+  is set in `/etc/opkg.conf`. It is set in the GL-MT3000 release images 4.11.0 to 4.11.5 and the
+  GL-MT6000 images 4.11.3 to 4.11.5. It was not set on GL-MT3600BE 4.9.0 and 4.9.2, GL-MT6000 4.9.0,
+  GL-AXT1800 4.8.4 and 4.6.11. Where it is not checked, only the HTTPS connection to the feed host
+  protects the index in transit.
+- **`apk` files carry no signature of their own.** The signed index vouches for them.
+- **Signing keys are not kept on GitHub or in CI.** The maintainer signs each release by hand.
+- **The website is not signed.** It is generated at release time and checked before publication, but
+  a checksum shown on a page cannot by itself prove the page is genuine. Compare the keys with
+  [`keys/FINGERPRINTS`](keys/FINGERPRINTS) in this repository.
+- **Hosting.** GitHub sees your router's requests because GitHub Pages serves the feed.
+  RemoteToHome gets no logs of them. The landing page counts visits with a single image; packages
+  and indexes are not counted.
+
+RemoteToHome handles distribution, integrity, signing, selection and faults in the repository
+itself. A package's function, bugs, support and feature requests belong to that package's
+maintainers.
+
+There is no warranty, no guarantee of safety, no claim of a complete independent audit and no claim
+of universal compatibility.
+
+## Verifying the keys
+
+The public keys and their fingerprints are in [`keys/`](keys/) and
+[`keys/FINGERPRINTS`](keys/FINGERPRINTS). The keyring installs the same keys on your router.
+
+The [keys runbook](docs/runbooks/keys.md) explains how to:
+
+- [check a key](docs/runbooks/keys.md#4-checking-a-key) against the published fingerprints;
+- understand [a key rotation](docs/runbooks/keys.md#5-rotating-a-key);
+- find and remove [retired keys](docs/runbooks/keys.md#6-retired-keys).
+
+## Which packages are accepted
+
+- The RemoteToHome maintainer selects what goes in.
+- Only open-source packages, each with its source publicly accessible.
+- There are no published acceptance criteria yet.
+- There is no open submission process yet.
+
+Each package stays its maintainers' own project. The feed distributes their release file as
+described in [How it works](#how-it-works).
+
+## Support
+
+| Problem with | Where to go |
+| --- | --- |
+| The feed: setup steps, signature or checksum failures, a package missing or not installing from the feed, the website | [gl-open-repo issues](https://github.com/RemoteToHome-io/gl-open-repo/issues) |
+| What a plug-in does: bugs, features, questions | That plug-in's own project. For FYGC Helper: [its issues](https://github.com/RemoteToHome-io/gl-fygc-helper/issues) |
+| Your router's firmware or GL.iNet's own plug-ins | GL.iNet |
+| A security problem in the feed | See [Reporting a security problem](#reporting-a-security-problem) |
+
+## Reporting a security problem
+
+Please report it privately, not in a public issue. Use **Report a vulnerability** on the repository's
+[Security tab](https://github.com/RemoteToHome-io/gl-open-repo/security), or the
+[contact page](https://remotetohome.io/contact/) if you have no GitHub account. The
+[security policy](SECURITY.md) says what is in scope and what helps.
+
+## Contributing
+
+Contributions of packages are not open yet. If something in the feed itself is broken or unclear,
+[open an issue](https://github.com/RemoteToHome-io/gl-open-repo/issues).
+
+## Scope
+
+gl-open-repo is a way to get selected community software onto your router. It is not:
+
+- a firmware fork, or a substitute for GL.iNet's firmware upgrades;
+- responsible for GL.iNet's security fixes;
+- comprehensive security maintenance of third-party packages.
+
+For GL.iNet firmware files and their checksums, see the separate firmware mirror at
+<https://gl-fw.remotetohome.io/>.
+
+## Licence
+
+[GPL-3.0-or-later](LICENSE). Each package in the feed has its own licence; follow its source link.
+
+## Independence
+
+gl-open-repo is run by [RemoteToHome Consulting](https://remotetohome.io/). It is independent and
+is not affiliated with or endorsed by GL.iNet.

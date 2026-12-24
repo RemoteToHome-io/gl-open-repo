@@ -328,7 +328,9 @@ apk add gl-open-repo-keyring</code></pre>
     <tr><td><code>opkg remove &lt;package&gt;</code></td><td><code>apk del &lt;package&gt;</code></td></tr>
   </table>
   </div>
-  <p>Uninstalling a feed package from the Admin Panel has not been tested. Use the command.</p>
+  <p>The Admin Panel's <strong>Uninstall</strong> button was tested once: on a GL-MT3000 with op25 firmware,
+  with &ldquo;Remove dependencies&rdquo; off, it removed FYGC Helper and nothing else. It has not been tested on
+  opkg firmware, so there the command is the tested way.</p>
   <h3>Remove the source</h3>
   <p>In the Admin Panel, open <strong>Applications &rarr; Plug-ins &rarr; Manage Sources</strong> and delete the
   entry whose address begins with <code>https://gl-repo.remotetohome.io</code>. The router then stops reading

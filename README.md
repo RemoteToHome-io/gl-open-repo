@@ -77,7 +77,10 @@ Two more observations from the FYGC Helper tests on the GL-MT3000 with 4.11.2-op
 Admin Panel, by name from this feed, worked (2026-12-23); and `apk upgrade gl-fygc-helper` over SSH
 upgraded FYGC from this feed to its next release (2026-12-24).
 
-Uninstalling a feed package from the Admin Panel has not been tested on any firmware.
+**Uninstall** from the Admin Panel was tested once, in the FYGC Helper tests on the GL-MT3000 with
+4.11.2-op25 (2026-12-24): with "Remove dependencies" off it removed FYGC and nothing else, and ran the
+package's removal script. The page listed FYGC under Installed only while the feed's source was present.
+Uninstalling from the Admin Panel has not been tested on `opkg` firmware.
 
 ### Updating packages
 

@@ -155,10 +155,10 @@ A rotation replaces the apk key. It runs in five steps:
 - The usign key is not rotated by this procedure, and no procedure for rotating it is defined.
   Whether a router checks the opkg index signature depends on its firmware: opkg checks it only
   when `check_signature` is set in `/etc/opkg.conf`. This feed does not set it; the firmware does or
-  does not. GL-MT3000 firmware 4.11.5 sets it and refuses this feed's index without the key.
-  Firmware 4.8.4 (GL-AXT1800), 4.9.2 (GL-MT3600BE) and 4.11.0 (GL-MT3000) did not set it. So on
-  firmware that checks, a router that lacks a new usign key would refuse the feed until its owner
-  installs a keyring that carries it.
+  does not. GL-MT3000 firmware 4.11.5 sets it and refuses this feed's index without the key, and
+  the GL-MT3000 release images 4.11.0 to 4.11.4 set it too. Firmware 4.8.4 (GL-AXT1800) and 4.9.2
+  (GL-MT3600BE) did not set it. So on firmware that checks, a router that lacks a new usign key
+  would refuse the feed until its owner installs a keyring that carries it.
 
 ## 6. Retired Keys
 

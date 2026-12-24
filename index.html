@@ -139,16 +139,16 @@
   <h2 id="setup">Set it up</h2>
   <div class="choose">
     <h3>Which steps do I need?</h3>
-    <p>GL.iNet firmware 4.x uses <code>opkg</code>. The newer op25 firmware uses <code>apk</code> and has no
-    <code>opkg</code> command. <a href="https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/">Connect
+    <p>Most GL.iNet firmware uses the <code>opkg</code> package manager. The newer op25 firmware, whose
+    version carries <code>op25</code>, uses <code>apk</code> and has no <code>opkg</code> command. <a href="https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/">Connect
     to the router over SSH</a> as <code>root</code> and follow the steps for the one your router has.</p>
   </div>
 
-  <h3>Firmware 4.x (opkg)</h3>
+  <h3>Routers that use opkg</h3>
 <pre><code>cd /tmp
 wget https://gl-repo.remotetohome.io/opkg/all/gl-open-repo-keyring_1.0.2_all.ipk
 sha256sum gl-open-repo-keyring_1.0.2_all.ipk</code></pre>
-  <p>The second command must print this value. If it prints anything else, stop.</p>
+  <p>Compare the SHA-256 that <code>sha256sum</code> prints with the value below. If they differ, stop.</p>
 <pre class="hash"><code>f6496308000283c1a48993d11f815d9e5164b345f79a63bfc74419d18247d500</code></pre>
   <p>Then install the keyring and refresh the package lists:</p>
 <pre><code>opkg install ./gl-open-repo-keyring_1.0.2_all.ipk
@@ -157,11 +157,11 @@ opkg update</code></pre>
   router's software sources. Install it from the downloaded file as shown. Recent firmware checks the feed's
   signature, so the router cannot read the feed until it has the keys.</p>
 
-  <h3>op25 firmware (apk)</h3>
+  <h3>Routers that use apk (op25 firmware)</h3>
 <pre><code>cd /tmp
 wget https://gl-repo.remotetohome.io/apk/noarch/gl-open-repo-keyring-1.0.2.apk
 sha256sum gl-open-repo-keyring-1.0.2.apk</code></pre>
-  <p>The second command must print this value. If it prints anything else, stop.</p>
+  <p>Compare the SHA-256 that <code>sha256sum</code> prints with the value below. If they differ, stop.</p>
 <pre class="hash"><code>058c6c68ffcccdb2003ab2cc651d997228b2d8f2eed3ff2bf6575f39c65d8c31</code></pre>
   <p>Then install the keyring, refresh the package lists and register the keyring by name:</p>
 <pre><code>apk add --allow-untrusted ./gl-open-repo-keyring-1.0.2.apk
@@ -170,20 +170,21 @@ apk add gl-open-repo-keyring</code></pre>
   <p><code>--allow-untrusted</code> is needed for this one file only: the router does not have the feed's key
   yet, which is why the checksum above matters. Everything installed from the feed afterwards is checked
   against its signed index and needs no such option.</p>
-  <p>The last command changes nothing on disk. A package installed from a file is tied to that exact file;
-  registering it by name lets the router follow the feed for it from then on.</p>
+  <p>The last command installs nothing new. It registers the keyring by name: a package installed from a
+  file is tied to that exact file, and registering it by name lets the router follow the feed for it from
+  then on.</p>
 
   <h2 id="use">Use it</h2>
   <p>Packages from this feed install like any other.</p>
   <div class="scroll">
   <table>
-    <tr><th></th><th>Firmware 4.x (opkg)</th><th>op25 firmware (apk)</th></tr>
+    <tr><th></th><th>opkg</th><th>apk (op25 firmware)</th></tr>
     <tr><th>Refresh</th><td><code>opkg update</code></td><td><code>apk update</code></td></tr>
     <tr><th>Install</th><td><code>opkg install &lt;package&gt;</code></td><td><code>apk add &lt;package&gt;</code></td></tr>
     <tr><th>Update</th><td><code>opkg upgrade &lt;package&gt;</code></td><td><code>apk add -u &lt;package&gt;</code></td></tr>
   </table>
   </div>
-  <p>On firmware 4.x you can also install and update the feed's packages in the router's admin panel, under
+  <p>On routers that use <code>opkg</code> you can also install and update the feed's packages in the router's admin panel, under
   <strong>Applications &rarr; Plug-ins</strong>. The feed itself is listed there under
   <strong>Manage Sources</strong>.</p>
   <div class="notice">
@@ -215,7 +216,7 @@ apk add gl-open-repo-keyring</code></pre>
   <h2 id="remove">Remove it</h2>
   <div class="scroll">
   <table>
-    <tr><th>Firmware 4.x (opkg)</th><th>op25 firmware (apk)</th></tr>
+    <tr><th>opkg</th><th>apk (op25 firmware)</th></tr>
     <tr><td><code>opkg remove gl-open-repo-keyring</code></td><td><code>apk del gl-open-repo-keyring</code></td></tr>
   </table>
   </div>
@@ -234,7 +235,7 @@ apk add gl-open-repo-keyring</code></pre>
   device type, and the country, region and city derived from your IP address; the address itself is not
   stored. Package downloads and the feed's indexes are not counted.</p>
 
-  <p class="relnote">Published 2026-12-24T08:08:44Z.</p>
+  <p class="relnote">Published 2026-12-24T09:17:15Z.</p>
   <img class="px" src="https://pulse.remotetohome.io/p/8hmwal73pi07" alt="" width="1" height="1" referrerpolicy="strict-origin-when-cross-origin">
 </main>
 </body>

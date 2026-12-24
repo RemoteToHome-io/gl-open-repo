@@ -66,6 +66,9 @@ Before you install FYGC Helper:
 
 ## Tested routers and firmware
 
+Tested on builds from the GL.iNet 4.8, 4.9 and 4.11 firmware series. The exact routers, versions and
+what was seen on each are in the test record below.
+
 Each row is one set of observations on the firmware named. Do not read a row as covering other
 models or versions. "This project" means gl-open-repo's own tests. "FYGC Helper tests" means the
 FYGC Helper project's own tests, which this project has not rerun.
@@ -78,6 +81,9 @@ FYGC Helper project's own tests, which this project has not rerun.
 | GL-MT3000, 4.11.5 | `opkg`, checks index signatures | Keyring installed from the downloaded file. Feed refresh passes the signature check. Feed rejected (lists nothing) when the key is absent. Keyring upgraded by name with `opkg upgrade`. FYGC reinstalled by name from the feed. | Nothing recorded in this test. | This project | 2026-12-21 to 12-23 |
 | GL-MT3000, 4.11.5 | `opkg` | `opkg upgrade` from the feed. Also seen in the same tests: FYGC self-update between feed upgrades; FYGC's Notify mode and GoodCloud removal preserved across upgrades. | Installed a feed package and upgraded it to a newer version. | FYGC Helper tests, on a private test feed built with the same tools | 2026-12-23 |
 | GL-MT3600BE, 4.9.2 | `opkg`, does not check index signatures | Nothing recorded in this test. | Source added (**Manage Sources → Add Custom Software Source**), **Refresh**, keyring installed from the Plug-ins page with no key present beforehand. | This project | 2026-12-22 |
+| GL-MT3000, 4.11.5 (release 2, build 1228) | `opkg` | Nothing recorded in this test. | **Install** of FYGC from this feed, then **Uninstall** with "Remove dependencies" off. Uninstall removed FYGC and nothing else. The feed's source and public key were added by hand, without the keyring package. | FYGC Helper tests | 2026-12-24 |
+| GL-MT3600BE, 4.9.2 (release 1, build 1049) | `opkg` | Nothing recorded in this test. | With the feed and keyring 1.0.2 already set up: **Install** of FYGC from this feed, then **Uninstall** with "Remove dependencies" off. Uninstall removed FYGC and nothing else. | FYGC Helper tests | 2026-12-24 |
+| GL-AXT1800, 4.8.6 beta1 (build 976) | `opkg` | Nothing recorded in this test. | **Uninstall** of FYGC with "Remove dependencies" off, then **Install** from this feed. The feed's source and public key were added by hand, without the keyring package. GoodCloud had already been removed on this router and stayed removed. | FYGC Helper tests | 2026-12-24 |
 | GL-MT3000, 4.11.2-op25 | `apk` (apk-tools 3.0.5) | Keyring file refused without `--allow-untrusted`, installs with it. `apk update` accepts the signed index and rejects it when the feed's key is removed. `apk add gl-fygc-helper` by name installs without `--allow-untrusted`. | Nothing recorded in this test. | This project | 2026-12-23 |
 | GL-MT3000, 4.11.2-op25 | `apk` | A package installed from a file is pinned to that file in apk's world list. `apk upgrade <name>` then reports OK without upgrading. `apk add <name>` clears the pin without replacing the package. `apk add -u <name>` upgraded a pinned package. After a Keep Settings reinstall the keyring's package record was gone while keys and the source line survived; `apk add gl-open-repo-keyring` restored it with no leftover files. An older feed version did not downgrade. | Nothing recorded in this test. | FYGC Helper tests | 2026-12-23 |
 | GL-MT3000, 4.11.2-op25 | `apk` | Nothing recorded in this test. | **Update** for a feed package reported "Installation succeeded" and left the old version installed. From reading the firmware's Plug-ins handler, not from a run: it runs only `apk add --force-overwrite '<name>'`, which does not upgrade an installed package. | FYGC Helper tests | 2026-12-23 |
@@ -86,10 +92,12 @@ Two more observations from the FYGC Helper tests on the GL-MT3000 with 4.11.2-op
 Admin Panel, by name from this feed, worked (2026-12-23); and `apk upgrade gl-fygc-helper` over SSH
 upgraded FYGC from this feed to its next release (2026-12-24).
 
-**Uninstall** from the Admin Panel was tested once, in the FYGC Helper tests on the GL-MT3000 with
-4.11.2-op25 (2026-12-24): with "Remove dependencies" off it removed FYGC and nothing else, and ran the
-package's removal script. The page listed FYGC under Installed only while the feed's source was present.
-Uninstalling from the Admin Panel has not been tested on `opkg` firmware.
+**Uninstall** from the Admin Panel on the GL-MT3000 with 4.11.2-op25 (FYGC Helper tests, 2026-12-24):
+with "Remove dependencies" off it removed FYGC and nothing else, and ran the package's removal script.
+The page listed FYGC under Installed only while the feed's source was present.
+
+Not tested in the Admin Panel on any firmware: **Update** on the three `opkg` builds added on
+2026-12-24, and setting up the feed with the keyring package on firmware that checks index signatures.
 
 </details>
 

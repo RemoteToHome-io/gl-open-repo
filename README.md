@@ -41,7 +41,7 @@ model.
 
 | Package | Version | What it does | Links |
 | --- | --- | --- | --- |
-| `gl-fygc-helper` | 1.0.2-1 (apk: 1.0.2-r1) | FYGC Helper: persistently remove or restore GoodCloud components on the router. Adds controls to the GL Admin Panel. | [Website](https://remotetohome.io/tools/fygc/), [source and docs](https://github.com/RemoteToHome-io/gl-fygc-helper), [issues](https://github.com/RemoteToHome-io/gl-fygc-helper/issues). GPL-3.0-or-later. |
+| `gl-fygc-helper` | 1.0.3-1 (apk: 1.0.3-r1) | FYGC Helper: persistently remove or restore GoodCloud components on the router. Adds controls to the GL Admin Panel. | [Website](https://remotetohome.io/tools/fygc/), [source and docs](https://github.com/RemoteToHome-io/gl-fygc-helper), [issues](https://github.com/RemoteToHome-io/gl-fygc-helper/issues). GPL-3.0-or-later. |
 
 Before you install FYGC Helper:
 

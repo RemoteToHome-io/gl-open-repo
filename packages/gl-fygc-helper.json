@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "name": "gl-fygc-helper",
-  "version": "1.0.2-1",
+  "version": "1.0.3-1",
   "source": {
     "repo": "RemoteToHome-io/gl-fygc-helper",
-    "tag": "v1.0.2",
-    "asset": "gl-fygc-helper_1.0.2-1_all.ipk"
+    "tag": "v1.0.3",
+    "asset": "gl-fygc-helper_1.0.3-1_all.ipk"
   },
-  "ipk_sha256": "d7bda845860fc395fce6daa66b1d501f6fb2ae15e9f4c11b5d2afbeb4f798aa1",
+  "ipk_sha256": "896bb9f0a2f857752f8c7e6133a9792895a8ff103bf16128ce60c3044ac47f7e",
   "apk": true
 }

@@ -1,12 +1,12 @@
 Package: gl-fygc-helper
-Version: 1.0.5-1
+Version: 1.0.6-1
 Architecture: all
-Filename: gl-fygc-helper_1.0.5-1_all.ipk
-Size: 74060
-SHA256sum: 1510e8c85586f7484abc408fefa8a17468412d3a26b00a432354647e38d425bd
+Filename: gl-fygc-helper_1.0.6-1_all.ipk
+Size: 83937
+SHA256sum: 3711f747ab276fdfe0794acadb0c0e33599ae48b3e6d87bda669ab2e109e84a1
 Description: Manage GoodCloud removal and restoration on GL.iNet routers
 License: GPL-3.0-or-later
-Installed-Size: 256000
+Installed-Size: 296960
 
 Package: gl-open-repo-keyring
 Version: 1.0.2

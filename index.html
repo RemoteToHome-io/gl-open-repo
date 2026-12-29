@@ -149,8 +149,11 @@
   <dl>
     <dt>Package name</dt><dd><code>gl-fygc-helper</code></dd>
     <dt>Changes to stock behaviour</dt><dd>GoodCloud stays installed until you choose <strong>Remove
-    GoodCloud</strong>. If you delete FYGC Helper while GoodCloud is removed, GoodCloud stays removed. If you
-    want it back, restore it first.</dd>
+    GoodCloud</strong>. If you delete FYGC Helper while GoodCloud is removed, GoodCloud stays removed on the
+    firmware you have now, but nothing keeps it removed any more: a firmware upgrade or reinstall can bring
+    GoodCloud back, even with Keep Settings. If you want GoodCloud back now, restore it before you delete
+    FYGC Helper. See <a href="https://github.com/RemoteToHome-io/gl-fygc-helper#deleting-fygc-helper">Deleting FYGC Helper</a> and
+    <a href="https://github.com/RemoteToHome-io/gl-fygc-helper#after-installation">After installation</a> in its README.</dd>
     <dt>Documentation</dt><dd><a href="https://remotetohome.io/tools/fygc/">FYGC Helper website</a></dd>
     <dt>Source</dt><dd><a href="https://github.com/RemoteToHome-io/gl-fygc-helper">GitHub project</a></dd>
     <dt>Support</dt><dd><a href="https://github.com/RemoteToHome-io/gl-fygc-helper/issues">FYGC Helper issues</a></dd>
@@ -212,8 +215,19 @@
   </div>
 
   <h2 id="setup">Set it up</h2>
-  <p>You do this once. Connect to the router over SSH as <code>root</code>, then follow the steps for
-  <a href="#setup-opkg">opkg</a> or <a href="#setup-apk">apk</a>.</p>
+  <p>You do this once. Connect to the router over SSH as <code>root</code>, then follow <strong>one</strong>
+  of the two sets of steps: <a href="#setup-opkg">opkg</a> or <a href="#setup-apk">apk</a>.</p>
+  <div class="notice">
+    <p><strong>Before you start.</strong> Read <a href="#trust">What you are trusting</a>, and find out
+    <a href="#requirements">which package manager your router uses</a>. The two sets of steps are not
+    interchangeable.</p>
+    <p><strong>Stop if anything fails.</strong> If the download fails, if the checksum differs, or if the
+    refresh in step 3 reports a signature failure for this feed, do not go on and do not install anything
+    from the feed.</p>
+    <p>The checksum on this page shows that the file was not damaged or swapped on its way to your router. It
+    cannot prove that this page is genuine. <a href="#keys">Verification</a> says what you can compare it
+    with.</p>
+  </div>
 
   <h3 id="setup-opkg">Routers that use opkg</h3>
   <p><strong>1. Download the keyring and print its checksum.</strong></p>
@@ -288,20 +302,22 @@ apk add gl-open-repo-keyring</code></pre>
   <table>
     <tr><th></th><th>opkg</th><th>apk (op25 firmware)</th></tr>
     <tr><th>1. Refresh the list</th><td><code>opkg update</code></td><td><code>apk update</code></td></tr>
-    <tr><th>2. Update one plug-in</th><td><code>opkg upgrade &lt;package&gt;</code></td><td><code>apk add &lt;package&gt;</code><br><code>apk upgrade &lt;package&gt;</code></td></tr>
+    <tr><th>2. Update one plug-in</th><td><code>opkg upgrade gl-fygc-helper</code></td><td><code>apk add gl-fygc-helper</code><br><code>apk upgrade gl-fygc-helper</code></td></tr>
   </table>
   </div>
-  <p>On apk, run both commands, in that order. <code>apk add &lt;package&gt;</code> changes nothing if the
+  <p>The commands in this section and the next use <code>gl-fygc-helper</code> as the example. Put the name of
+  your plug-in in its place.</p>
+  <p>On apk, run both commands, in that order. <code>apk add gl-fygc-helper</code> changes nothing if the
   plug-in is already registered by name. If it was last installed from a file, it clears the tie to that
   file, which would otherwise make <code>apk upgrade</code> report OK without updating. Then
-  <code>apk upgrade &lt;package&gt;</code> updates that one package.</p>
-  <p><code>apk add -u &lt;package&gt;</code> also updates a plug-in, but in our test it updated the packages
+  <code>apk upgrade gl-fygc-helper</code> updates that one package.</p>
+  <p><code>apk add -u gl-fygc-helper</code> also updates a plug-in, but in our test it updated the packages
   that the plug-in depends on as well, so it is not our general advice.</p>
   <p>Afterwards, check that the installed version is the new one:</p>
   <div class="scroll">
   <table>
     <tr><th></th><th>opkg</th><th>apk (op25 firmware)</th></tr>
-    <tr><th>Show the installed version</th><td><code>opkg list-installed &lt;package&gt;</code></td><td><code>apk list --installed &lt;package&gt;</code></td></tr>
+    <tr><th>Show the installed version</th><td><code>opkg list-installed gl-fygc-helper</code></td><td><code>apk list --installed gl-fygc-helper</code></td></tr>
   </table>
   </div>
   <div class="notice">
@@ -314,18 +330,21 @@ apk add gl-open-repo-keyring</code></pre>
   the plug-ins that come pre-installed with its firmware, such as nginx, AdGuard Home and Tailscale. A blanket
   upgrade can include them.</p>
   <p>FYGC Helper also has its own updater. The feed and that updater install the same files, so you can use
-  either.</p>
+  either. They differ in how FYGC's offline recovery files are refreshed:
+  <a href="https://github.com/RemoteToHome-io/gl-fygc-helper#updating-fygc">Updating FYGC</a> in its README explains.</p>
 
   <h2 id="remove">Remove a plug-in or the feed</h2>
   <p>These are three separate things. Removing the feed does not uninstall the plug-ins you installed from
   it.</p>
   <h3>Remove one plug-in</h3>
-  <p>Read the plug-in's own documentation first. Removing it may not undo the changes you made with it. FYGC
-  Helper is one example: <a href="#packages">restore GoodCloud first</a> if you want it back.</p>
+  <p>Read the plug-in's own documentation first. Removing it may not undo the changes you made with it, and
+  may end a protection it gave you. FYGC Helper is one example: <a href="#packages">restore GoodCloud
+  first</a> if you want it back, and if you leave it removed, a later firmware upgrade can bring it
+  back.</p>
   <div class="scroll">
   <table>
     <tr><th>opkg</th><th>apk (op25 firmware)</th></tr>
-    <tr><td><code>opkg remove &lt;package&gt;</code></td><td><code>apk del &lt;package&gt;</code></td></tr>
+    <tr><td><code>opkg remove gl-fygc-helper</code></td><td><code>apk del gl-fygc-helper</code></td></tr>
   </table>
   </div>
   <p>The Admin Panel's <strong>Uninstall</strong> button also worked in the FYGC Helper project's tests: with
@@ -335,12 +354,14 @@ apk add gl-open-repo-keyring</code></pre>
   <h3>Remove the source</h3>
   <p>In the Admin Panel, open <strong>Applications &rarr; Plug-ins &rarr; Manage Sources</strong> and delete the
   entry whose address begins with <code>https://gl-repo.remotetohome.io</code>. The router then stops reading
-  this feed.</p>
+  this feed. The plug-ins you installed stay installed. On the op25 build tested, an installed FYGC Helper was
+  no longer listed on the Plug-ins page once the source was gone (FYGC Helper project's test).</p>
   <h3>Remove the keyring</h3>
   <p>On opkg:</p>
 <pre><code>opkg remove gl-open-repo-keyring</code></pre>
   <p>This removes the feed's keys but leaves the source in place. Delete the source as well. Otherwise, firmware
   that checks signatures reports a signature failure for this feed each time it refreshes.</p>
+  <p>On apk, removing the keyring has not been tested, so no command is given here.</p>
 
   <h2 id="upgrade">After a firmware upgrade</h2>
   <p>The keyring marks the feed's keys and the router's software source lists to be kept when you upgrade with
@@ -373,13 +394,15 @@ apk add gl-open-repo-keyring</code></pre>
   <details>
     <summary>Which routers does it work on?</summary>
     <p>The packages in the feed do not depend on the router's processor type, so one feed serves every model.
-    That does not mean every model has been tested. So far the feed has been tested on:</p>
+    That does not mean every model has been tested.</p>
     <ul>
-      <li>GL-MT3000 with firmware 4.11.5 (opkg)</li>
-      <li>GL-MT3000 with firmware 4.11.2-op25 (apk)</li>
-      <li>GL-MT3600BE with firmware 4.9.2 (opkg): adding the source and installing the keyring from the Admin
-      Panel</li>
+      <li><strong>Setup from the command line</strong> was tested on the GL-MT3000 with firmware 4.11.5 (opkg)
+      and 4.11.2-op25 (apk).</li>
+      <li><strong>Installing and removing a plug-in from the Admin Panel</strong> was tested on builds from the
+      4.5, 4.8, 4.9 and 4.11 firmware series.</li>
     </ul>
+    <p>The <a href="https://github.com/RemoteToHome-io/gl-open-repo#tested-routers-and-firmware">test
+    record</a> lists every router, firmware version and result.</p>
     <p>Each plug-in has its own compatibility too. Check its documentation.</p>
   </details>
   <details>
@@ -452,7 +475,7 @@ apk add gl-open-repo-keyring</code></pre>
   device type, and the country, region and city derived from your IP address; the address itself is not
   stored. Package downloads and the feed's indexes are not counted.</p>
 
-  <p class="relnote">Published 2026-12-29T03:34:27Z.</p>
+  <p class="relnote">Published 2026-12-29T06:00:00Z.</p>
   <img class="px" src="https://pulse.remotetohome.io/p/8hmwal73pi07" alt="" width="1" height="1" referrerpolicy="strict-origin-when-cross-origin">
 </main>
 </body>

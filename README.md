@@ -33,7 +33,7 @@ keyring adds the feed and its public signing keys to your router.
 
 ## What is in the feed
 
-Read from the live indexes on 2026-12-24. All packages are architecture-independent (`all` /
+Read from the live indexes on 2026-12-28. All packages are architecture-independent (`all` /
 `noarch`), so one feed serves every model. That does not mean every package has been tested on every
 model.
 
@@ -46,9 +46,14 @@ model.
 Before you install FYGC Helper:
 
 - Installing it leaves GoodCloud installed until you choose **Remove GoodCloud**.
-- If you delete FYGC while GoodCloud is removed, GoodCloud stays removed. Restore GoodCloud first
-  if you want it back.
-- FYGC also has its own built-in updater. The feed and that updater install the same files.
+- If you delete FYGC while GoodCloud is removed, GoodCloud stays removed on the firmware you have
+  now, but nothing keeps it removed any more: a firmware upgrade or reinstall can bring it back,
+  even with Keep Settings. Restore GoodCloud first if you want it back now. See
+  [Deleting FYGC Helper](https://github.com/RemoteToHome-io/gl-fygc-helper#deleting-fygc-helper) and
+  [After installation](https://github.com/RemoteToHome-io/gl-fygc-helper#after-installation).
+- FYGC also has its own built-in updater. The feed and that updater install the same files. They
+  differ in how FYGC's offline recovery files are refreshed; see
+  [Updating FYGC](https://github.com/RemoteToHome-io/gl-fygc-helper#updating-fygc).
 - Read FYGC's own [README](https://github.com/RemoteToHome-io/gl-fygc-helper#readme) before you
   install it.
 
@@ -110,15 +115,17 @@ Refreshing the package list is not the same as upgrading a package.
 | Task | `opkg` | `apk` (op25) |
 | --- | --- | --- |
 | Refresh the package list | `opkg update` | `apk update` |
-| Install a package | `opkg install <package>` | `apk add <package>` |
-| Update a package | `opkg upgrade <package>` | `apk add <package>`, then `apk upgrade <package>` |
-| Remove a plug-in | `opkg remove <package>` | `apk del <package>` |
+| Install a package | `opkg install gl-fygc-helper` | `apk add gl-fygc-helper` |
+| Update a package | `opkg upgrade gl-fygc-helper` | `apk add gl-fygc-helper`, then `apk upgrade gl-fygc-helper` |
+| Remove a plug-in | `opkg remove gl-fygc-helper` | `apk del gl-fygc-helper` |
 
-On `apk`, run `apk add <package>` first and then `apk upgrade <package>`. The first command changes
-nothing unless the package was last installed from a file; then it clears the tie to that file, which
-otherwise makes `apk upgrade` report OK without updating. `apk add -u <package>` also updates a
-package, but in a local test with apk-tools 3.0.8 it updated the package's dependencies as well, so it
-is not the general advice here.
+The commands use `gl-fygc-helper` as the example. Put the name of your package in its place.
+
+On `apk`, run `apk add gl-fygc-helper` first and then `apk upgrade gl-fygc-helper`. The first
+command changes nothing unless the package was last installed from a file; then it clears the tie to
+that file, which otherwise makes `apk upgrade` report OK without updating.
+`apk add -u gl-fygc-helper` also updates a package, but in a local test with apk-tools 3.0.8 it
+updated the package's dependencies as well, so it is not the general advice here.
 
 On the op25 build tested, the Admin Panel's Update button did not update. Use the command line, then
 check the installed version.

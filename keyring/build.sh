@@ -11,6 +11,10 @@
 # PRESENCE only, never for cryptographic validity -- signing and verification are the publishing
 # pipeline's job, not this script's.
 #
+# FINGERPRINTS lists the working keys, one 'usign <fingerprint>' or 'apk <key id>' line each, then
+# optionally one 'usign-reserve <fingerprint>' and one 'apk-reserve <key id>' line, in that order.
+# A reserve key is shipped exactly like a working one: routers trust it, and nothing is signed with it.
+#
 # Inputs (all optional):
 #   KEYS_DIR          default: the "keys" directory beside this repo's root (sibling of keyring/)
 #   SOURCE_DATE_EPOCH  default: 0 (digits only)
@@ -143,9 +147,38 @@ CR=$(printf '\r')
 # make those two derivations diverge from what a naive line count implies.
 usign_fps=""
 apk_ids=""
+usign_reserve=""
+apk_reserve=""
 usign_count=0
 apk_count=0
 line_no=0
+
+# check_value WHAT VALUE LENGTH: the shape check of one line's fingerprint or key id, on $line_no and
+# $fp_line. WHAT names the value in the refusal.
+check_value() {
+    case "$2" in
+        *"$CR"*)
+            # The raw line is deliberately not echoed here: it contains the very carriage return
+            # this message reports, and printing it verbatim moves the terminal cursor back to
+            # column 0, silently overwriting what follows it -- exactly the kind of thing that
+            # makes a real CRLF byte invisible to a human reading the output. State the fact and
+            # the line number instead.
+            die "FINGERPRINTS line $line_no: $1 contains a carriage return (CRLF line ending?)" ;;
+    esac
+    case "$2" in
+        *[!0-9a-f]*|"")
+            die "FINGERPRINTS line $line_no: $1 is not lowercase hex: '$fp_line'" ;;
+    esac
+    [ ${#2} -eq "$3" ] ||
+        die "FINGERPRINTS line $line_no: $1 must be $3 lowercase hex characters, got ${#2}: '$fp_line'"
+}
+
+# refuse_after_reserve: a working key's line must come before every reserve line, so that the file has
+# one form.
+refuse_after_reserve() {
+    [ -z "$usign_reserve$apk_reserve" ] ||
+        die "FINGERPRINTS line $line_no: a working key is listed after a reserve key: '$fp_line'"
+}
 # `read` cannot represent a NUL byte: the shell's string type is NUL-terminated internally, so
 # any NUL in a line is silently dropped from $fp_line rather than raising an error. A
 # FINGERPRINTS file containing NUL bytes is already corrupt input by construction (nothing that
@@ -158,21 +191,8 @@ while IFS= read -r fp_line || [ -n "$fp_line" ]; do
     case "$fp_line" in
         "usign "*)
             fp=${fp_line#usign }
-            case "$fp" in
-                *"$CR"*)
-                    # The raw line is deliberately not echoed here: it contains the very
-                    # carriage return this message reports, and printing it verbatim moves the
-                    # terminal cursor back to column 0, silently overwriting what follows it --
-                    # exactly the kind of thing that makes a real CRLF byte invisible to a human
-                    # reading the output. State the fact and the line number instead.
-                    die "FINGERPRINTS line $line_no: usign fingerprint contains a carriage return (CRLF line ending?)" ;;
-            esac
-            case "$fp" in
-                *[!0-9a-f]*|"")
-                    die "FINGERPRINTS line $line_no: usign fingerprint is not lowercase hex: '$fp_line'" ;;
-            esac
-            [ ${#fp} -eq 16 ] ||
-                die "FINGERPRINTS line $line_no: usign fingerprint must be 16 lowercase hex characters, got ${#fp}: '$fp_line'"
+            check_value "usign fingerprint" "$fp" 16
+            refuse_after_reserve
             case " $usign_fps " in
                 *" $fp "*) die "FINGERPRINTS line $line_no: duplicate usign fingerprint: $fp" ;;
             esac
@@ -181,32 +201,48 @@ while IFS= read -r fp_line || [ -n "$fp_line" ]; do
             ;;
         "apk "*)
             id=${fp_line#apk }
-            case "$id" in
-                *"$CR"*)
-                    # See the matching usign comment above: the raw line is not echoed here
-                    # because it contains the carriage return itself.
-                    die "FINGERPRINTS line $line_no: apk key id contains a carriage return (CRLF line ending?)" ;;
-            esac
-            case "$id" in
-                *[!0-9a-f]*|"")
-                    die "FINGERPRINTS line $line_no: apk key id is not lowercase hex: '$fp_line'" ;;
-            esac
-            [ ${#id} -eq 32 ] ||
-                die "FINGERPRINTS line $line_no: apk key id must be 32 lowercase hex characters, got ${#id}: '$fp_line'"
+            check_value "apk key id" "$id" 32
+            refuse_after_reserve
             case " $apk_ids " in
                 *" $id "*) die "FINGERPRINTS line $line_no: duplicate apk key id: $id" ;;
             esac
             apk_ids="$apk_ids $id"
             apk_count=$((apk_count + 1))
             ;;
+        "usign-reserve "*)
+            fp=${fp_line#usign-reserve }
+            check_value "usign-reserve fingerprint" "$fp" 16
+            [ -z "$usign_reserve" ] ||
+                die "FINGERPRINTS line $line_no: a second usign-reserve line: '$fp_line'"
+            [ -z "$apk_reserve" ] ||
+                die "FINGERPRINTS line $line_no: usign-reserve is listed after apk-reserve: '$fp_line'"
+            case " $usign_fps " in
+                *" $fp "*) die "FINGERPRINTS line $line_no: the reserve usign key is also a working key: $fp" ;;
+            esac
+            usign_reserve=$fp
+            ;;
+        "apk-reserve "*)
+            id=${fp_line#apk-reserve }
+            check_value "apk-reserve key id" "$id" 32
+            [ -z "$apk_reserve" ] ||
+                die "FINGERPRINTS line $line_no: a second apk-reserve line: '$fp_line'"
+            case " $apk_ids " in
+                *" $id "*) die "FINGERPRINTS line $line_no: the reserve apk key is also a working key: $id" ;;
+            esac
+            apk_reserve=$id
+            ;;
         *)
-            die "FINGERPRINTS line $line_no: unrecognized line, must start with 'usign ' or 'apk ': '$fp_line'"
+            die "FINGERPRINTS line $line_no: unrecognized line, must start with 'usign ', 'apk ', 'usign-reserve ' or 'apk-reserve ': '$fp_line'"
             ;;
     esac
 done < "$KEYS_DIR/FINGERPRINTS"
 
 [ "$usign_count" -ge 1 ] || die "$KEYS_DIR/FINGERPRINTS has no 'usign' line"
 [ "$apk_count" -ge 1 ] || die "$KEYS_DIR/FINGERPRINTS has no 'apk' line"
+
+# From here on a reserve key is one more key to ship, after the working ones of its kind.
+usign_fps="$usign_fps $usign_reserve"
+apk_ids="$apk_ids $apk_reserve"
 
 # Every referenced key file must exist, be a plain regular file, and not be a symlink -- before
 # anything is staged.

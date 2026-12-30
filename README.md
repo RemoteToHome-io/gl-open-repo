@@ -54,9 +54,10 @@ Before you install FYGC Helper:
 - FYGC also has its own built-in updater. The feed and that updater install the same files. They
   differ in how FYGC's offline recovery files are refreshed; see
   [Updating FYGC](https://github.com/RemoteToHome-io/gl-fygc-helper#updating-fygc).
-- From version 1.0.8, installing or upgrading FYGC may make one request to GitHub for its recovery
-  files, in every update mode. That request shows GitHub and its download providers the installed
-  version and the router's public IP address, which may be your WAN address even when a VPN is active.
+- From version 1.0.8, installing or upgrading FYGC may make one background download attempt to GitHub
+  for its recovery files, in every update mode, Manual included. That attempt shows GitHub and its
+  download providers the installed version and the router's public IP address, which may be your WAN
+  address even when a VPN is active.
 - Read FYGC's own [README](https://github.com/RemoteToHome-io/gl-fygc-helper#readme) before you
   install it.
 

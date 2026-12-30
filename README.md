@@ -33,7 +33,7 @@ keyring adds the feed and its public signing keys to your router.
 
 ## What is in the feed
 
-Read from the live indexes on 2026-12-28. All packages are architecture-independent (`all` /
+Read from the live indexes on 2026-12-29. All packages are architecture-independent (`all` /
 `noarch`), so one feed serves every model. That does not mean every package has been tested on every
 model.
 
@@ -41,7 +41,7 @@ model.
 
 | Package | Version | What it does | Links |
 | --- | --- | --- | --- |
-| `gl-fygc-helper` | 1.0.7-1 (apk: 1.0.7-r1) | FYGC Helper: persistently remove or restore GoodCloud components on the router. Adds controls to the GL Admin Panel. | [Website](https://remotetohome.io/tools/fygc/), [source and docs](https://github.com/RemoteToHome-io/gl-fygc-helper), [issues](https://github.com/RemoteToHome-io/gl-fygc-helper/issues). GPL-3.0-or-later. |
+| `gl-fygc-helper` | 1.0.8-1 (apk: 1.0.8-r1) | FYGC Helper: persistently remove or restore GoodCloud components on the router. Adds controls to the GL Admin Panel. | [Website](https://remotetohome.io/tools/fygc/), [source and docs](https://github.com/RemoteToHome-io/gl-fygc-helper), [issues](https://github.com/RemoteToHome-io/gl-fygc-helper/issues). GPL-3.0-or-later. |
 
 Before you install FYGC Helper:
 
@@ -54,6 +54,9 @@ Before you install FYGC Helper:
 - FYGC also has its own built-in updater. The feed and that updater install the same files. They
   differ in how FYGC's offline recovery files are refreshed; see
   [Updating FYGC](https://github.com/RemoteToHome-io/gl-fygc-helper#updating-fygc).
+- From version 1.0.8, installing or upgrading FYGC may make one request to GitHub for its recovery
+  files, in every update mode. That request shows GitHub and its download providers the installed
+  version and the router's public IP address, which may be your WAN address even when a VPN is active.
 - Read FYGC's own [README](https://github.com/RemoteToHome-io/gl-fygc-helper#readme) before you
   install it.
 

@@ -726,4 +726,158 @@ final_id=$(stat -c '%d:%i' "$pkg_s")
 [ ! -e "$staged_path" ] || fail "staging check: the staging file $staged_path was left behind"
 pass "the final ipk is the staged file itself (same device and inode), renamed into place"
 
+# =================================================================================================
+# 9. Reserve keys: 'usign-reserve' and 'apk-reserve' lines. A reserve key is shipped exactly like a
+#    working one. Each has one line at most, after every working line, usign-reserve first, and
+#    never names a working key.
+# =================================================================================================
+USIGN_RESERVE="bbbbbbbbbbbbbbbb"
+APK_RESERVE="3333333333333333333333333333333c"
+
+write_fake_usign_key() { printf 'dummy usign key material -- never a real key (tag=%s)\n' "$2" > "$1"; }
+
+# reserve_keys_dir FINGERPRINTS-BODY: a KEYS_DIR holding every key file this section names, each
+# with content of its own, so that only the FINGERPRINTS body decides what is shipped or refused.
+reserve_keys_dir() {
+    d=$(next_dir)
+    write_dummy_usign_key "$d/$USIGN_FP"
+    write_fake_usign_key "$d/$USIGN_RESERVE" "reserve"
+    write_dummy_apk_key "$d/gl-open-repo-$APK_ID_1.pem"
+    write_dummy_apk_key "$d/gl-open-repo-$APK_ID_2.pem" "second"
+    write_dummy_apk_key "$d/gl-open-repo-$APK_RESERVE.pem" "reserve"
+    printf '%s\n' "$1" > "$d/FINGERPRINTS"
+    echo "$d"
+}
+
+WORKING="usign $USIGN_FP
+apk $APK_ID_1"
+
+# assert_ships LABEL FINGERPRINTS-BODY PATH...: the build succeeds, twice with the same bytes; the key
+# files in the package are exactly PATH..., each mode 0644 and byte-identical to its source; and
+# keep.d lists them in that order, then the three fixed paths.
+assert_ships() {
+    label=$1; keys_dir=$(reserve_keys_dir "$2"); shift 2
+    out_1=$(next_dir); out_2=$(next_dir)
+    run_build "$keys_dir" "$out_1" || fail "$label: build failed: $last_stderr"
+    pkg_1=$last_stdout
+    run_build "$keys_dir" "$out_2" || fail "$label: second build failed: $last_stderr"
+    cmp -s "$pkg_1" "$last_stdout" || fail "$label: two builds with the same inputs differ"
+    x=$(next_dir)
+    tar xzf "$pkg_1" -C "$x"
+    mkdir "$x/data"
+    tar xzpf "$x/data.tar.gz" -C "$x/data"
+    want=$(printf '%s\n' "$@")
+    got=$(cd "$x/data" && find etc -type f | sed 's#^#/#' | LC_ALL=C sort)
+    [ "$got" = "$(printf '%s\n' "$want" | LC_ALL=C sort)" ] || fail "$label: the package ships [$got], expected [$want]"
+    for path in "$@"; do
+        cmp -s "$x/data$path" "$keys_dir/${path##*/}" || fail "$label: $path is not its source file"
+        [ "$(stat -c '%a' "$x/data$path")" = 644 ] || fail "$label: $path is not mode 0644"
+    done
+    [ "$(cat "$x/data/lib/upgrade/keep.d/gl-open-repo-keyring")" = "$want
+/etc/opkg/customfeeds.conf
+/etc/apk/repositories.d/customfeeds.list
+/lib/upgrade/keep.d/gl-open-repo-keyring" ] || fail "$label: keep.d contents wrong"
+    pass "$label: ships and keeps exactly the listed keys, reproducibly"
+}
+
+U="/etc/opkg/keys/$USIGN_FP"
+UR="/etc/opkg/keys/$USIGN_RESERVE"
+A="/etc/apk/keys/gl-open-repo-$APK_ID_1.pem"
+A2="/etc/apk/keys/gl-open-repo-$APK_ID_2.pem"
+AR="/etc/apk/keys/gl-open-repo-$APK_RESERVE.pem"
+assert_ships "no reserve line" "$WORKING" "$U" "$A"
+assert_ships "usign-reserve alone" "$WORKING
+usign-reserve $USIGN_RESERVE" "$U" "$UR" "$A"
+assert_ships "apk-reserve alone" "$WORKING
+apk-reserve $APK_RESERVE" "$U" "$A" "$AR"
+assert_ships "both reserve lines" "$WORKING
+usign-reserve $USIGN_RESERVE
+apk-reserve $APK_RESERVE" "$U" "$UR" "$A" "$AR"
+assert_ships "both reserve lines beside two working apk keys" "$WORKING
+apk $APK_ID_2
+usign-reserve $USIGN_RESERVE
+apk-reserve $APK_RESERVE" "$U" "$UR" "$A" "$A2" "$AR"
+
+# refuse_reserve LABEL FINGERPRINTS-BODY LINE EXPECTED: refused on line LINE for exactly EXPECTED.
+refuse_reserve() {
+    assert_refused_exact "$(reserve_keys_dir "$2")" "$(next_dir)" "$1" \
+        "$BUILD_SH_ERR_PREFIX FINGERPRINTS line $3: $4"
+}
+
+refuse_reserve "two usign-reserve lines" "$WORKING
+usign-reserve $USIGN_RESERVE
+usign-reserve cccccccccccccccc" 4 "a second usign-reserve line: 'usign-reserve cccccccccccccccc'"
+refuse_reserve "the same usign-reserve line twice" "$WORKING
+usign-reserve $USIGN_RESERVE
+usign-reserve $USIGN_RESERVE" 4 "a second usign-reserve line: 'usign-reserve $USIGN_RESERVE'"
+refuse_reserve "two apk-reserve lines" "$WORKING
+apk-reserve $APK_RESERVE
+apk-reserve $APK_ID_2" 4 "a second apk-reserve line: 'apk-reserve $APK_ID_2'"
+refuse_reserve "a usign-reserve line before the apk line" "usign $USIGN_FP
+usign-reserve $USIGN_RESERVE
+apk $APK_ID_1" 3 "a working key is listed after a reserve key: 'apk $APK_ID_1'"
+refuse_reserve "an apk-reserve line before a second apk line" "$WORKING
+apk-reserve $APK_RESERVE
+apk $APK_ID_2" 4 "a working key is listed after a reserve key: 'apk $APK_ID_2'"
+refuse_reserve "a usign-reserve line before the usign line" "usign-reserve $USIGN_RESERVE
+$WORKING" 2 "a working key is listed after a reserve key: 'usign $USIGN_FP'"
+refuse_reserve "apk-reserve before usign-reserve" "$WORKING
+apk-reserve $APK_RESERVE
+usign-reserve $USIGN_RESERVE" 4 "usign-reserve is listed after apk-reserve: 'usign-reserve $USIGN_RESERVE'"
+refuse_reserve "a reserve usign key that is the working one" "$WORKING
+usign-reserve $USIGN_FP" 3 "the reserve usign key is also a working key: $USIGN_FP"
+refuse_reserve "a reserve apk key that is a working one" "$WORKING
+apk-reserve $APK_ID_1" 3 "the reserve apk key is also a working key: $APK_ID_1"
+refuse_reserve "a 15-character usign-reserve value" "$WORKING
+usign-reserve bbbbbbbbbbbbbbb" 3 "usign-reserve fingerprint must be 16 lowercase hex characters, got 15: 'usign-reserve bbbbbbbbbbbbbbb'"
+refuse_reserve "a 33-character apk-reserve value" "$WORKING
+apk-reserve ${APK_RESERVE}0" 3 "apk-reserve key id must be 32 lowercase hex characters, got 33: 'apk-reserve ${APK_RESERVE}0'"
+refuse_reserve "an upper-case usign-reserve value" "$WORKING
+usign-reserve BBBBBBBBBBBBBBBB" 3 "usign-reserve fingerprint is not lowercase hex: 'usign-reserve BBBBBBBBBBBBBBBB'"
+refuse_reserve "a path in an apk-reserve value" "$WORKING
+apk-reserve ../../x" 3 "apk-reserve key id is not lowercase hex: 'apk-reserve ../../x'"
+refuse_reserve "a trailing space after a usign-reserve value" "$WORKING
+usign-reserve $USIGN_RESERVE " 3 "usign-reserve fingerprint is not lowercase hex: 'usign-reserve $USIGN_RESERVE '"
+refuse_reserve "CRLF usign-reserve line" "$WORKING
+$(printf 'usign-reserve %s\r' "$USIGN_RESERVE")" 3 "usign-reserve fingerprint contains a carriage return (CRLF line ending?)"
+refuse_reserve "CRLF apk-reserve line" "$WORKING
+$(printf 'apk-reserve %s\r' "$APK_RESERVE")" 3 "apk-reserve key id contains a carriage return (CRLF line ending?)"
+refuse_reserve "an unknown line kind" "$WORKING
+usign-spare $USIGN_RESERVE" 3 "unrecognized line, must start with 'usign ', 'apk ', 'usign-reserve ' or 'apk-reserve ': 'usign-spare $USIGN_RESERVE'"
+
+# A listed reserve key must be a regular file, like a working one.
+for reserve_file in "$USIGN_RESERVE" "gl-open-repo-$APK_RESERVE.pem"; do
+    d=$(reserve_keys_dir "$WORKING
+usign-reserve $USIGN_RESERVE
+apk-reserve $APK_RESERVE")
+    mv "$d/$reserve_file" "$tmp/moved-$reserve_file"
+    assert_refused_exact "$d" "$(next_dir)" "a missing reserve key file ($reserve_file)" \
+        "$BUILD_SH_ERR_PREFIX missing or not a regular file: $d/$reserve_file"
+    ln -s "$tmp/moved-$reserve_file" "$d/$reserve_file"
+    assert_refused_exact "$d" "$(next_dir)" "a symlinked reserve key file ($reserve_file)" \
+        "$BUILD_SH_ERR_PREFIX refusing a symlink: $d/$reserve_file"
+done
+
+# =================================================================================================
+# 10. Without a reserve line the ipk is, byte for byte, the one build.sh produced before it knew
+#     reserve lines. The two digests were recorded from that earlier build.sh, over inputs this test
+#     owns entirely (VERSION, control, postinst, dummy keys, SOURCE_DATE_EPOCH), with GNU tar 1.35 and
+#     gzip 1.12; another gzip that compresses differently would change them.
+# =================================================================================================
+assert_recorded_digest() {  # label, keys_dir, sha256
+    kr=$(fresh_keyring_copy)
+    echo "1.2.3" > "$kr/VERSION"
+    printf 'Package: gl-open-repo-keyring\nVersion: @VERSION@\nInstalled-Size: @INSTALLED_SIZE@\n' > "$kr/control"
+    printf '#!/bin/sh\nexit 0\n' > "$kr/postinst"
+    out_dir=$(next_dir)
+    pkg_d=$(KEYS_DIR="$2" SOURCE_DATE_EPOCH="$SDE" OUT="$out_dir" sh "$kr/build.sh") || fail "$1: build failed"
+    digest=$(sha256sum < "$pkg_d" | cut -d' ' -f1)
+    [ "$digest" = "$3" ] || fail "$1: the ipk's sha256 is $digest, expected $3 ($(gzip --version | head -n 1))"
+    pass "$1: byte-identical to the ipk built before reserve lines existed"
+}
+assert_recorded_digest "one apk key, no reserve line" "$(base_keys_dir)" \
+    fb961fdbe78b85f2a08a553c7e0887ba7519bf4f3282997353dcef3b47d6f074
+assert_recorded_digest "two apk keys, no reserve line" "$keys2" \
+    0c62df8a48e93cad7676fb220d9867b1574d67b6a1a0a8f7cda3c5f5aed4101a
+
 echo "all test-build.sh assertions passed"

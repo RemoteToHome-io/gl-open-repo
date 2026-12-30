@@ -8,5 +8,14 @@
     "asset": "gl-fygc-helper_1.0.7-1_all.ipk"
   },
   "ipk_sha256": "964c534c7174129f3f2d57b10f536cb98d71804d24e34312985265048b140a2d",
-  "apk": true
+  "apk": true,
+  "author_signature": {
+    "format": "rth-release-1",
+    "usign_keys": [
+      "RWSTOzhOOQOKA2+JDXxUWQpKe62wxkJne9NU+mupwj8O6ppCu+ToYQOK",
+      "RWQ3hYsNyjfMMQnkdW+K+flBkKKhx3DHbr4OYq0BzFMX/aETM1gbgs5q"
+    ],
+    "release": "release",
+    "signature": "release.sig"
+  }
 }

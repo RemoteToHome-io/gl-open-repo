@@ -859,25 +859,47 @@ apk-reserve $APK_RESERVE")
 done
 
 # =================================================================================================
-# 10. Without a reserve line the ipk is, byte for byte, the one build.sh produced before it knew
-#     reserve lines. The two digests were recorded from that earlier build.sh, over inputs this test
-#     owns entirely (VERSION, control, postinst, dummy keys, SOURCE_DATE_EPOCH), with GNU tar 1.35 and
-#     gzip 1.12; another gzip that compresses differently would change them.
+# 10. Without a reserve line the package is the one build.sh produced before it knew reserve lines.
+#     The sha256 values are of the UNCOMPRESSED data.tar and control.tar, so they do not depend on the
+#     installed gzip. They were recorded from keyring/build.sh at commit 90e48d3 with GNU tar 1.35, over
+#     inputs this test owns entirely (VERSION, control, postinst, dummy keys, SOURCE_DATE_EPOCH). The
+#     outer archive's member names, their order and debian-binary's content are compared too, and two
+#     builds must be byte-identical to each other, compression included.
 # =================================================================================================
-assert_recorded_digest() {  # label, keys_dir, sha256
+assert_recorded_content() {  # label, keys_dir, data.tar sha256, control.tar sha256
     kr=$(fresh_keyring_copy)
     echo "1.2.3" > "$kr/VERSION"
     printf 'Package: gl-open-repo-keyring\nVersion: @VERSION@\nInstalled-Size: @INSTALLED_SIZE@\n' > "$kr/control"
     printf '#!/bin/sh\nexit 0\n' > "$kr/postinst"
-    out_dir=$(next_dir)
-    pkg_d=$(KEYS_DIR="$2" SOURCE_DATE_EPOCH="$SDE" OUT="$out_dir" sh "$kr/build.sh") || fail "$1: build failed"
-    digest=$(sha256sum < "$pkg_d" | cut -d' ' -f1)
-    [ "$digest" = "$3" ] || fail "$1: the ipk's sha256 is $digest, expected $3 ($(gzip --version | head -n 1))"
-    pass "$1: byte-identical to the ipk built before reserve lines existed"
+    out_1=$(next_dir); out_2=$(next_dir); x=$(next_dir)
+    pkg_1=$(KEYS_DIR="$2" SOURCE_DATE_EPOCH="$SDE" OUT="$out_1" sh "$kr/build.sh") || fail "$1: build failed"
+    pkg_2=$(KEYS_DIR="$2" SOURCE_DATE_EPOCH="$SDE" OUT="$out_2" sh "$kr/build.sh") || fail "$1: second build failed"
+    cmp -s "$pkg_1" "$pkg_2" || fail "$1: two builds with the same inputs differ"
+    gzip -dc "$pkg_1" > "$x/outer.tar" || fail "$1: the ipk does not decompress"
+    tar xf "$x/outer.tar" -C "$x"
+    for part in data control; do
+        gzip -dc "$x/$part.tar.gz" > "$x/$part.tar" || fail "$1: $part.tar.gz does not decompress"
+    done
+    got="members: $(tar tf "$x/outer.tar" | tr '\n' ' ' | sed 's# $##')
+debian-binary: $(od -An -c "$x/debian-binary")
+data.tar: $(sha256sum < "$x/data.tar" | cut -d' ' -f1)
+control.tar: $(sha256sum < "$x/control.tar" | cut -d' ' -f1)"
+    want="members: ./debian-binary ./data.tar.gz ./control.tar.gz
+debian-binary: $(printf '2.0\n' | od -An -c)
+data.tar: $3
+control.tar: $4"
+    [ "$got" = "$want" ] || fail "$1: the package is not the recorded one ($(tar --version | head -n 1); $(gzip --version | head -n 1))
+  got:
+$got
+  expected:
+$want"
+    pass "$1: the same uncompressed content as before reserve lines existed, reproducibly"
 }
-assert_recorded_digest "one apk key, no reserve line" "$(base_keys_dir)" \
-    fb961fdbe78b85f2a08a553c7e0887ba7519bf4f3282997353dcef3b47d6f074
-assert_recorded_digest "two apk keys, no reserve line" "$keys2" \
-    0c62df8a48e93cad7676fb220d9867b1574d67b6a1a0a8f7cda3c5f5aed4101a
+assert_recorded_content "one apk key, no reserve line" "$(base_keys_dir)" \
+    815ffcfc59a4a39f0bbd973f73e979c122acffb6dae2f7677c097bc31a773a8b \
+    e50005c11ddd5069d53770b81d85622d360268241190681cf9cc6c0e889a508d
+assert_recorded_content "two apk keys, no reserve line" "$keys2" \
+    8159e154e9ff222a80b81f4bcb89f4ce3cdfab19f99a35535c40d6b89d40910e \
+    e50005c11ddd5069d53770b81d85622d360268241190681cf9cc6c0e889a508d
 
 echo "all test-build.sh assertions passed"

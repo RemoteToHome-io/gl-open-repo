@@ -73,6 +73,26 @@ Before you install FYGC Helper:
   Tailscale enhancements for GL.iNet routers. It is not in the feed yet.
 - Other packages are to be decided.
 
+## Feed or single package file?
+
+You do not need this feed to install a plug-in that is in it. You can download the package file
+from the plug-in's own release page and install it in LuCI or over SSH. The feed does not change the
+plug-in: its `ipk` is the author's own release file, and its `apk` is made from that file with the
+same contents. What the feed changes is how you get a plug-in, how it is checked and how you keep it
+up to date.
+
+| | Single package file | From the feed |
+|---|---|---|
+| **Getting it** | Find the release page, choose the `ipk` or `apk`, upload it in LuCI or copy it to the router | Install by name with `opkg` or `apk` |
+| **Checking it** | Compare the checksum by hand, every time | Check one file by hand, the keyring, at setup. Each release is then pinned to its author's file by SHA-256 before the index is signed; where the author signs releases, that signature is checked too |
+| **Hearing about updates** | Revisit each project, or rely on the plug-in's own updater if it has one | One refresh shows the newest version of every plug-in in the feed |
+| **Updating** | Download and install the new file, per plug-in | Update by name, the same way for every plug-in |
+| **In the browser** | Upload the file in LuCI | On the `opkg` routers tested, feed plug-ins install from Applications → Plug-ins in the GL.iNet Admin Panel. Setup still needs SSH |
+| **Older versions** | Depends on the project | Never replaced; older files stay downloadable |
+
+The feed has costs too: one more party to trust (see [What you are trusting](#what-you-are-trusting)),
+a one-time setup over SSH, and a short wait for new versions, because each release is signed by hand.
+
 ## Tested routers and firmware
 
 Tested on builds from the GL.iNet 4.5, 4.8, 4.9 and 4.11 firmware series. The exact routers, versions and

@@ -1,12 +1,12 @@
 Package: gl-fygc-helper
-Version: 1.0.8-1
+Version: 1.0.9-1
 Architecture: all
-Filename: gl-fygc-helper_1.0.8-1_all.ipk
-Size: 89323
-SHA256sum: 98b1e8026db415e4a133ed4c490f74d484078eefce39004bbd91531100341e62
+Filename: gl-fygc-helper_1.0.9-1_all.ipk
+Size: 95084
+SHA256sum: 95012dc203de5a0cb0f6216be7853a4fd786240af09b9ff8ca52ae88288bbb8c
 Description: Remove or restore GoodCloud. Install or upgrade may contact GitHub once for recovery files even in Manual mode, revealing version and public IP.
 License: GPL-3.0-or-later
-Installed-Size: 317440
+Installed-Size: 337920
 
 Package: gl-open-repo-keyring
 Version: 1.0.2

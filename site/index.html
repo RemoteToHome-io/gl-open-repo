@@ -106,6 +106,16 @@
     dd { padding-top: 0.2rem; }
     dl > :nth-last-child(2) { border-bottom: 0; }
     .btn { width: 100%; text-align: center; }
+    table.cmp, table.cmp tbody, table.cmp tr, table.cmp th, table.cmp td { display: block; }
+    table.cmp { width: 100%; }
+    table.cmp tr:first-child { display: none; }
+    table.cmp tr { border: 1px solid var(--l); border-radius: 6px; overflow: hidden; margin: 0 0 0.75rem; }
+    table.cmp th, table.cmp td { border: 0; border-bottom: 1px solid var(--l); }
+    table.cmp tr > :last-child { border-bottom: 0; }
+    table.cmp td::before {
+      content: attr(data-label); display: block; font-weight: 600; font-size: 0.85rem; color: var(--m);
+      margin-bottom: 0.15rem;
+    }
   }
 </style>
 </head>
@@ -175,16 +185,54 @@
     <li>Other packages are to be decided.</li>
   </ul>
 
-  <h2 id="why">Why use it</h2>
+  <h2 id="why">Feed or single package file?</h2>
+  <p>You do not need this feed to install a plug-in that is in it. You can download the package file from the
+  plug-in's own release page and install it in LuCI or over SSH. The feed does not change the plug-in: its opkg
+  package is the author's own release file, and its apk package is made from that file with the same contents.
+  What the feed changes is how you get a plug-in, how it is checked and how you keep it up to date.</p>
+  <div class="scroll">
+  <table class="cmp">
+    <tr><th></th><th>Single package file</th><th>From the feed</th></tr>
+    <tr><th>Getting it</th>
+      <td data-label="Single package file">Find the plug-in's release page, choose the file for your package manager (opkg or apk), then
+      upload it in LuCI or copy it to the router.</td>
+      <td data-label="From the feed">Install by name with the router's own package manager.</td></tr>
+    <tr><th>Checking it</th>
+      <td data-label="Single package file">You compare the file's checksum by hand, every time, if the project publishes one.</td>
+      <td data-label="From the feed">You check one file by hand, the keyring, when you set the feed up. After that, each release in the feed is
+      pinned to its author's file by SHA-256 before the maintainer signs the package list. Where the author
+      signs releases, that signature is checked too.</td></tr>
+    <tr><th>Hearing about updates</th>
+      <td data-label="Single package file">You revisit each project, or rely on the plug-in's own updater if it has one.</td>
+      <td data-label="From the feed">One refresh tells the router the newest version of every plug-in in the feed.</td></tr>
+    <tr><th>Updating</th>
+      <td data-label="Single package file">Download and install the new file, for each plug-in.</td>
+      <td data-label="From the feed">Update by name. The steps are the same for every plug-in.</td></tr>
+    <tr><th>In the browser</th>
+      <td data-label="Single package file">Upload the file in LuCI.</td>
+      <td data-label="From the feed">On the opkg routers tested, feed plug-ins install from Applications &rarr; Plug-ins in the GL.iNet
+      Admin Panel. Setting the feed up still needs SSH.</td></tr>
+    <tr><th>Older versions</th>
+      <td data-label="Single package file">Depends on the project.</td>
+      <td data-label="From the feed">A published version is never replaced, and older files stay downloadable.</td></tr>
+  </table>
+  </div>
+  <p><strong>What the feed costs you:</strong></p>
   <ul>
-    <li><strong>More choice.</strong> Add selected community software that is not in GL.iNet's own sources.</li>
-    <li><strong>Install by name.</strong> After setup, you do not need to find and download a package file for
-    each plug-in.</li>
-    <li><strong>One place for several plug-ins.</strong> Install, update and remove them all the same way.</li>
-    <li><strong>Keep your firmware.</strong> The feed is one more software source. Your GL.iNet firmware and
+    <li><strong>One more party to trust.</strong> You trust us to select packages and to sign the lists, on top
+    of each plug-in's author. <a href="#trust">What you are trusting</a> says exactly what we do and do not
+    do.</li>
+    <li><strong>A one-time setup over SSH.</strong></li>
+    <li><strong>A short wait for new versions.</strong> Each release is signed by hand, so a new version can
+    reach the feed some time after its author publishes it.</li>
+  </ul>
+  <p><strong>What stays the same either way:</strong></p>
+  <ul>
+    <li><strong>Your firmware.</strong> The feed is one more software source. Your GL.iNet firmware and
     sources stay as they are.</li>
-    <li><strong>You stay in control.</strong> You decide which plug-ins to install and when to update them.</li>
-    <li><strong>Open source only.</strong> Every package has publicly accessible source code.</li>
+    <li><strong>Your control.</strong> The feed installs and updates nothing by itself. You decide which
+    plug-ins to install and when to update them.</li>
+    <li><strong>Open source.</strong> Every package in the feed has publicly accessible source code.</li>
   </ul>
 
   <h2 id="trust">What you are trusting</h2>

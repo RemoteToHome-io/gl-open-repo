@@ -78,10 +78,11 @@ own output, go to standard error.
 `present` says that the keyring is installed, not that the feed works. After exit code 5, running `add`
 again answers `present` and does not refresh anything. Refresh with `opkg update` or `apk update`.
 
-`added` can rest on a package list the router had read earlier, if today's refresh failed.
+`added` can rest on a package list the router had read earlier, if today's refresh could not download
+a new one. This case has not been tested on a router.
 
-`add` refreshes every package source on the router, so it can take a while. Do not run it in a call that
-is cut off after a few seconds.
+`add` refreshes every package source on the router, so it can take a while: 28 seconds on the router it
+was tested on. Do not run it in a call that is cut off after a few seconds.
 
 Do not set the environment variable `GL_OPEN_REPO_ROOT`. It is for the tests.
 
@@ -103,21 +104,41 @@ A keyring that also carries reserve keys does not exist yet. When a newer kit is
 your next release. On a router where the feed already works, `add` also asks the package manager for a
 newer keyring right after it installs the one you carry.
 
-## Not yet tested on a router
+## Tested on a router
 
-The scripts are tested with stand-ins for `opkg` and `apk`. The two first-install commands have worked on
-test routers when typed by hand. The script itself has not run on a router. These points are assumptions
-until it has:
+One router so far: a GL-MT3000 on firmware 4.11.5, which uses `opkg` and checks the signatures of
+package lists. On 2027-01-01 the script from this kit, with keyring 1.0.2, was run there by hand over SSH
+as root:
 
-- what `opkg update` and `apk update` return when this feed, or another source, cannot be read. The
-  script does not rely on it;
-- how to tell that this feed's list was read. On `opkg` the script looks for a list file that is not
-  empty, named after the feed's source entry, in the `lists_dir` of `/etc/opkg.conf`. On `apk` it looks for
-  the feed's address in the output of `apk policy gl-open-repo-keyring`;
-- that `opkg` leaves no such file when it rejects the feed's signature;
-- what `opkg upgrade gl-open-repo-keyring` and `apk upgrade gl-open-repo-keyring` return when there is
-  nothing newer. A failure there is reported and does not change the result;
-- that `apk add gl-open-repo-keyring` is harmless when the feed's list could not be read;
-- that the package manager can be started from the service behind your plug-in's button.
+| What was run | Result |
+| --- | --- |
+| `status` before anything was installed | `absent`, exit code 0 |
+| `add` with the router online | `added`, exit code 0, after 28 seconds. The feed's source line and key were installed, and the refresh reported that the feed's signature check passed |
+| `add` a second time | `present`, exit code 0. Nothing was changed |
+| `status` afterwards | `present`, exit code 0 |
+| `add` from the start again, with the feed's address unreachable from the router | `added-not-refreshed`, exit code 5. The keyring was installed and the feed's list was not read |
+| `add` again while it was still unreachable | `present`, exit code 0. No refresh was attempted |
 
-The download in `fetch-keyring.sh` is tested with a stand-in for `curl`. Its `wget` path is not tested.
+Two things seen in the same run that the script relies on:
+
+- With the feed's key taken away, `opkg update` reported a failed signature check for the feed and
+  removed the feed's list, although a good list had been read before. Its own exit code was still 0.
+- `opkg upgrade gl-open-repo-keyring` with nothing newer returned 0.
+
+`fetch-keyring.sh` was run on one development machine against the feed, once with `curl` and once with
+only `wget` available. Both gave the two files with the checksums in `KEYRING`.
+
+## Not yet tested
+
+- **Any `apk` router.** The script has not run on `apk` firmware. There it assumes that
+  `apk list --installed gl-open-repo-keyring` prints a line only when the keyring is installed, that the
+  feed's address appears in the output of `apk policy gl-open-repo-keyring` only when the feed's index was
+  read and is trusted, that `apk add gl-open-repo-keyring` is harmless when the index could not be read,
+  and that `apk upgrade gl-open-repo-keyring` returns 0 when there is nothing newer. The first-install
+  command for `apk` has worked on a test router when typed by hand.
+- **Other `opkg` firmware**, including firmware that does not check the signatures of package lists.
+- **The script started by a plug-in**, from the service behind its button, with that service's user and
+  `PATH`.
+- **Exit codes 3 and 4 on a router.** They are tested with stand-ins for the package managers only.
+- **`added` resting on an earlier list.** Whether `opkg` keeps an earlier list when a later download
+  fails was not tested.

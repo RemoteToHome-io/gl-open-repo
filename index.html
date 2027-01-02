@@ -173,6 +173,19 @@
     <dt>Support</dt><dd><a href="https://github.com/RemoteToHome-io/gl-fygc-helper/issues">FYGC Helper issues</a></dd>
     <dt>License</dt><dd>GPL-3.0-or-later</dd>
   </dl>
+  <div class="notice">
+    <p><strong>Updating FYGC Helper from 1.0.x to 1.1.0: read this first.</strong> From 1.1.0,
+    <strong>Restore GoodCloud</strong> puts back the cloud software with your current firmware's default
+    settings and remote access off. It no longer restores your previous cloud settings.</p>
+    <p>If you need those previous settings, restore GoodCloud with the version you have now,
+    <strong>before</strong> you update. After the update, FYGC Helper discards its saved copies of older
+    settings when it reapplies removal or restores GoodCloud. This can happen on the first reboot after
+    updating, even if GoodCloud is already removed.</p>
+    <p>If a removal or a restore was interrupted, finish it first with the version that started it. Restore
+    GoodCloud before you downgrade FYGC Helper. See the
+    <a href="https://github.com/RemoteToHome-io/gl-fygc-helper/releases/tag/v1.1.0">1.1.0 release notes</a> and
+    <a href="https://github.com/RemoteToHome-io/gl-fygc-helper#update-fygc-before-upgrading-your-firmware">its README</a>.</p>
+  </div>
 
   <h3>Also in the feed: the keyring</h3>
   <p><code>gl-open-repo-keyring</code> is part of the setup, not a plug-in. It holds the feed's public signing
@@ -527,7 +540,7 @@ apk add gl-open-repo-keyring</code></pre>
   device type, and the country, region and city derived from your IP address; the address itself is not
   stored. Package downloads and the feed's indexes are not counted.</p>
 
-  <p class="relnote">Published 2026-12-31T09:20:03Z.</p>
+  <p class="relnote">Published 2027-01-02T00:46:07Z.</p>
   <img class="px" src="https://pulse.remotetohome.io/p/8hmwal73pi07" alt="" width="1" height="1" referrerpolicy="strict-origin-when-cross-origin">
 </main>
 </body>

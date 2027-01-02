@@ -69,7 +69,7 @@ own output, go to standard error.
 | `add` | `present` | 0 | The keyring was already installed. Nothing was changed |
 | `add` | `added` | 0 | The keyring is installed and the feed's package list is available |
 | `add` | `added-not-refreshed` | 5 | The keyring is installed, but the feed's package list could not be read. Refresh the package lists again later |
-| both | none | 2 | Neither `opkg` nor `apk` was found |
+| both | none | 2 | Neither `opkg` nor `apk` was found, or the one found is not in `PATH` |
 | `add` | none | 3 | `KEYRING` or the keyring file is missing, malformed or has the wrong checksum. Nothing was installed |
 | `add` | none | 4 | The package manager could not install the keyring |
 | any | none | 64 | Wrong usage. Nothing was done |
@@ -96,7 +96,9 @@ Do not set the environment variable `GL_OPEN_REPO_ROOT`. It is for the tests.
 - It does not replace a keyring that is already installed with the one you carry.
 - It does not use a force option. `--allow-untrusted` is used for one command only: the first install of
   the keyring file on an `apk` router, which has no key for it yet, after its checksum was compared.
-- It does not run anything from the directory it is given.
+- It does not execute any file in the directory it is given. It installs the one keyring file whose
+  checksum it compared, and the package manager then runs that package's own install script, as for
+  any package.
 
 ## Newer kits
 

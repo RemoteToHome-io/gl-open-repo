@@ -270,10 +270,11 @@ These are known limitations, not promises to fix:
   a different name (a name check, with a negative control); it does not test an untrusted or
   expired certificate chain.
 - **On opkg firmware, installing the keyring changes the `/etc/opkg` directory itself.** On a
-  GL-MT3000 with 4.11.5, a test build of this keyring left `/etc/opkg` with mode 755, where the
-  firmware had 775, and with a time stamp of 1970-01-01 UTC: opkg applied the package's own
-  directory entries to directories that already existed. Removing the package then left an empty
-  `/etc/apk/keys` directory behind. Seen once, on 2027-01-01.
+  GL-MT3000 with 4.11.5, installing the keyring left `/etc/opkg` with mode 755, where the firmware
+  had 775, and with the time of the keyring's tagged commit as its time stamp: opkg applied the
+  package's own directory entries to directories that already existed. Removing the package then
+  left an empty `/etc/apk/keys` directory behind. Seen on 2027-01-01 and 2027-01-02, with keyrings
+  1.0.2 and 1.1.0.
 
 ## 8. Reserve Keys and Recovery
 

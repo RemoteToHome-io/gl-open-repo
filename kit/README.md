@@ -144,15 +144,27 @@ Things seen in the same runs that the script relies on:
 `fetch-keyring.sh` was run on one development machine against the feed, once with `curl` and once with
 only `wget` available. Both gave the two files with the checksums in `KEYRING`.
 
+### Started by a plug-in
+
+FYGC Helper 1.2.1 is the first plug-in that carries this kit, with keyring 1.1.0. These results are
+from the FYGC Helper project's own tests on a GL-MT3000 on 2027-01-02 (UTC); this project has not
+rerun them. In both, the kit was started from the plug-in's panel, after the owner confirmed.
+
+| Starting state | What the plug-in reported | Afterwards |
+| --- | --- | --- |
+| Firmware 4.11.2-op25 (`apk`), no feed and no keyring | "Repository added" | Keyring 1.1.0 registered, its four key files matching the published ones. A plug-in was then installed by name from the feed |
+| Firmware 4.11.5 (`opkg`), reached by a Keep Settings upgrade from the state above: the feed's keys and `apk` source were still there, `opkg` had no source for the feed and no keyring registered | "Repository added" | Keyring 1.1.0 registered and one `opkg` source for the feed. The feed's index signature was verified, and a plug-in was then installed by name from the feed |
+
 ## Not yet tested
 
 - **Other routers and firmware.** Only the two builds above, on one model. That includes `opkg`
   firmware that does not check the signatures of package lists.
-- **The script started by a plug-in**, from the service behind its button, with that service's user and
-  `PATH`.
+- **The script started by other plug-ins.** One plug-in on one router model has done it (see "Started
+  by a plug-in" above). Another plug-in's service may run with a different user and `PATH`.
 - **Exit codes 3 and 4 on a router.** They are tested with stand-ins for the package managers only.
 - **`added` resting on an earlier list.** Whether a package manager keeps an earlier list when a later
   download fails was not tested.
-- **After a firmware upgrade with Keep Settings.** On the `apk` build above, such an upgrade has been seen
-  to keep the feed's keys and source while the router no longer listed the keyring as installed. `add`
-  has not been run in that state.
+- **After a firmware upgrade with Keep Settings that keeps the package manager.** On the `apk` build
+  above, such an upgrade has been seen to keep the feed's keys and source while the router no longer
+  listed the keyring as installed. `add` has not been run in that state. After an upgrade from `apk`
+  firmware to `opkg` firmware it has, once, from a plug-in (see "Started by a plug-in" above).

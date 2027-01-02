@@ -262,6 +262,11 @@ These are known limitations, not promises to fix:
   on opkg firmware the keyring never wrote one: there was no apk package manager to write it for.
   After such an upgrade, add the apk source by hand, or reinstall the keyring package on the new
   firmware. This follows from how the keyring is built; it has not been tested on a router.
+- **A Keep Settings upgrade from apk firmware to opkg firmware preserves the keys but leaves opkg
+  without the feed.** On a GL-MT3000 upgraded from 4.11.2-op25 to 4.11.5, the four key files and the
+  apk source line were still there afterwards, and opkg had no source for the feed and did not list
+  the keyring as installed. Installing the keyring again on the new firmware added the opkg source
+  and registered it. Seen once, on 2027-01-02, in the FYGC Helper project's tests.
 - **On opkg firmware that does not set `check_signature`, trust in the feed depends on the
   router's own download tool validating the feed's TLS certificate**, since opkg there checks no
   index signature (section 5 lists which firmware was seen to set it). Firmware that does set it

@@ -74,7 +74,7 @@ Before you install FYGC Helper:
 
 | Package | Version | What it does |
 | --- | --- | --- |
-| `gl-open-repo-keyring` | 1.0.2 | Installs the feed's public signing keys and its entry in the router's software sources. It is not a plug-in. Its source is in this repository. |
+| `gl-open-repo-keyring` | 1.1.0 | Installs the feed's public signing keys and its entry in the router's software sources. It is not a plug-in. Its source is in this repository. |
 
 ### Planned
 

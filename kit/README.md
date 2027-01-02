@@ -30,8 +30,8 @@ checks each against `KEYRING`. `DEST` then holds exactly what your plug-in ships
 
 ```
 KEYRING
-gl-open-repo-keyring_1.0.2_all.ipk
-gl-open-repo-keyring-1.0.2.apk
+gl-open-repo-keyring_1.1.0_all.ipk
+gl-open-repo-keyring-1.1.0.apk
 gl-open-repo-setup.sh
 ```
 
@@ -103,9 +103,11 @@ Do not set the environment variable `GL_OPEN_REPO_ROOT`. It is for the tests.
 
 ## Newer kits
 
-A keyring that also carries reserve keys does not exist yet. When a newer kit is published, take it for
-your next release. On a router where the feed already works, `add` also asks the package manager for a
-newer keyring right after it installs the one you carry.
+This kit carries keyring 1.1.0, the first that also installs the feed's reserve keys (see
+[reserve keys and recovery](../docs/runbooks/keys.md#8-reserve-keys-and-recovery)). If your plug-in ships an
+older kit, take this one for your next release. When a newer kit is published, take that one. On a
+router where the feed already works, `add` also asks the package manager for a newer keyring right
+after it installs the one you carry.
 
 ## Tested on a router
 

@@ -422,11 +422,16 @@ apk add gl-open-repo-keyring</code></pre>
   this feed. The plug-ins you installed stay installed. On the op25 build tested, an installed FYGC Helper was
   no longer listed on the Plug-ins page once the source was gone (FYGC Helper project's test).</p>
   <h3>Remove the keyring</h3>
-  <p>On opkg:</p>
-<pre><code>opkg remove gl-open-repo-keyring</code></pre>
-  <p>This removes the feed's keys but leaves the source in place. Delete the source as well. Otherwise, firmware
-  that checks signatures reports a signature failure for this feed each time it refreshes.</p>
-  <p>On apk, removing the keyring has not been tested, so no command is given here.</p>
+  <div class="scroll">
+  <table>
+    <tr><th></th><th>opkg</th><th>apk (op25 firmware)</th></tr>
+    <tr><th>Remove the keyring</th><td><code>opkg remove gl-open-repo-keyring</code></td><td><code>apk del gl-open-repo-keyring</code></td></tr>
+  </table>
+  </div>
+  <p>This removes the feed's keys but leaves the source in place. Delete the source as well. Otherwise the
+  router reports a signature failure for this feed each time it refreshes: on opkg firmware that checks
+  signatures, and on apk, where the message is <code>UNTRUSTED signature</code>.</p>
+  <p>On apk this was tested on one build, the GL-MT3000 with 4.11.2-op25.</p>
 
   <h2 id="upgrade">After a firmware upgrade</h2>
   <p>The keyring marks the feed's keys and the router's software source lists to be kept when you upgrade with
@@ -540,7 +545,7 @@ apk add gl-open-repo-keyring</code></pre>
   device type, and the country, region and city derived from your IP address; the address itself is not
   stored. Package downloads and the feed's indexes are not counted.</p>
 
-  <p class="relnote">Published 2027-01-02T00:46:07Z.</p>
+  <p class="relnote">Published 2027-01-02T01:50:53Z.</p>
   <img class="px" src="https://pulse.remotetohome.io/p/8hmwal73pi07" alt="" width="1" height="1" referrerpolicy="strict-origin-when-cross-origin">
 </main>
 </body>

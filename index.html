@@ -125,7 +125,7 @@
     <h1>gl-open-repo: Signed Community Package Repository for GL.iNet Routers</h1>
     <p class="tag">Set it up once. Then install and update plug-ins by name.</p>
     <p class="badges">
-      <a class="badge rel" href="#keys"><span>Keyring</span><b>v1.0.2</b></a>
+      <a class="badge rel" href="#keys"><span>Keyring</span><b>v1.1.0</b></a>
       <a class="badge pkg" href="#setup"><span>Packages</span><b>IPK / APK</b></a>
       <a class="badge lic" href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/LICENSE"><span>License</span><b>GPL-3.0+</b></a>
     </p>
@@ -297,13 +297,13 @@
   <h3 id="setup-opkg">Routers that use opkg</h3>
   <p><strong>1. Download the keyring and print its checksum.</strong></p>
 <pre><code>cd /tmp
-wget https://gl-repo.remotetohome.io/opkg/all/gl-open-repo-keyring_1.0.2_all.ipk
-sha256sum gl-open-repo-keyring_1.0.2_all.ipk</code></pre>
+wget https://gl-repo.remotetohome.io/opkg/all/gl-open-repo-keyring_1.1.0_all.ipk
+sha256sum gl-open-repo-keyring_1.1.0_all.ipk</code></pre>
   <p><strong>2. Compare the SHA-256 that <code>sha256sum</code> prints with the value below. If they differ,
   stop.</strong></p>
-<pre class="hash"><code>f6496308000283c1a48993d11f815d9e5164b345f79a63bfc74419d18247d500</code></pre>
+<pre class="hash"><code>11850b4549f1ea86aaf2acd0ec84297536c72711c4f17cb5d3ac80ebd2c2cb80</code></pre>
   <p><strong>3. Install the keyring and refresh the package lists.</strong></p>
-<pre><code>opkg install ./gl-open-repo-keyring_1.0.2_all.ipk
+<pre><code>opkg install ./gl-open-repo-keyring_1.1.0_all.ipk
 opkg update</code></pre>
   <p><strong>If it worked:</strong> on firmware that checks signatures, <code>opkg update</code> reports that
   the feed's signature check passed. The feed's packages then appear in the package list.</p>
@@ -314,11 +314,11 @@ opkg update</code></pre>
   <h3 id="setup-apk">Routers that use apk (op25 firmware)</h3>
   <p><strong>1. Download the keyring and print its checksum.</strong></p>
 <pre><code>cd /tmp
-wget https://gl-repo.remotetohome.io/apk/noarch/gl-open-repo-keyring-1.0.2.apk
-sha256sum gl-open-repo-keyring-1.0.2.apk</code></pre>
+wget https://gl-repo.remotetohome.io/apk/noarch/gl-open-repo-keyring-1.1.0.apk
+sha256sum gl-open-repo-keyring-1.1.0.apk</code></pre>
   <p><strong>2. Compare the SHA-256 that <code>sha256sum</code> prints with the value below. If they differ,
   stop.</strong></p>
-<pre class="hash"><code>058c6c68ffcccdb2003ab2cc651d997228b2d8f2eed3ff2bf6575f39c65d8c31</code></pre>
+<pre class="hash"><code>11a233d1fec0320c0e5fc52dd27243ad4bc61965ac347f4f862b23262ce4dcdd</code></pre>
   <div class="notice">
     <p><strong>About <code>--allow-untrusted</code>.</strong> The next command uses this option for one file
     only. Your router does not have the feed's key yet, so it refuses the keyring without it. That is why the
@@ -326,7 +326,7 @@ sha256sum gl-open-repo-keyring-1.0.2.apk</code></pre>
     packages install by name without it.</p>
   </div>
   <p><strong>3. Install the keyring, refresh the package lists, then add the keyring by name.</strong></p>
-<pre><code>apk add --allow-untrusted ./gl-open-repo-keyring-1.0.2.apk
+<pre><code>apk add --allow-untrusted ./gl-open-repo-keyring-1.1.0.apk
 apk update
 apk add gl-open-repo-keyring</code></pre>
   <p>The last command installs nothing new. A package installed from a file is tied to that exact file. Adding
@@ -494,13 +494,22 @@ apk add gl-open-repo-keyring</code></pre>
   <dl>
     <dt>opkg key</dt><dd><code>c286e93e57eb5783</code></dd>
     <dt>apk key</dt><dd><code>11dd7253ededdeba5aaf9d633eb34f02</code></dd>
-    <dt>Keyring</dt><dd>version 1.0.2</dd>
+    <dt>Keyring</dt><dd>version 1.1.0</dd>
+  </dl>
+  <p>From version 1.1.0 the keyring also installs one reserve key of each kind. Your router trusts them, and no
+  ordinary release is signed with them. They are kept apart from the working keys. If the working keys are ever
+  lost or stolen, one release switches the feed to the reserve keys and publishes a keyring without the lost
+  ones.</p>
+  <dl>
+    <dt>opkg reserve key</dt><dd><code>16fb5a9ff82b3d43</code></dd>
+    <dt>apk reserve key</dt><dd><code>82f413321cb64c56283829951c969f0a</code></dd>
   </dl>
   <p><strong>This page is not signed.</strong> A fingerprint or checksum shown here cannot prove that the page
   itself is genuine. Compare the fingerprints with the copy in the project's GitHub repository:</p>
   <ul>
     <li><a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/keys/FINGERPRINTS">keys/FINGERPRINTS</a></li>
     <li><a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/docs/runbooks/keys.md">How to check a key</a></li>
+    <li><a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/docs/runbooks/keys.md#8-reserve-keys-and-recovery">Reserve keys and what happens after a key loss</a></li>
   </ul>
   <h3>How packages are published</h3>
   <ul>
@@ -545,7 +554,7 @@ apk add gl-open-repo-keyring</code></pre>
   device type, and the country, region and city derived from your IP address; the address itself is not
   stored. Package downloads and the feed's indexes are not counted.</p>
 
-  <p class="relnote">Published 2027-01-02T01:50:53Z.</p>
+  <p class="relnote">Published 2027-01-02T05:54:52Z.</p>
   <img class="px" src="https://pulse.remotetohome.io/p/8hmwal73pi07" alt="" width="1" height="1" referrerpolicy="strict-origin-when-cross-origin">
 </main>
 </body>

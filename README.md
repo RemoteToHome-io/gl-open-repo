@@ -58,6 +58,15 @@ Before you install FYGC Helper:
   for its recovery files, in every update mode, Manual included. That attempt shows GitHub and its
   download providers the installed version and the router's public IP address, which may be your WAN
   address even when a VPN is active.
+- **Updating from 1.0.x to 1.1.0: read this first.** From 1.1.0, **Restore GoodCloud** puts back the
+  cloud software with your current firmware's default settings and remote access off. It no longer
+  restores your previous cloud settings. If you need those, restore GoodCloud with the version you
+  have now, before you update. After the update, FYGC discards its saved copies of older settings
+  when it reapplies removal or restores GoodCloud, which can happen on the first reboot after updating,
+  even if GoodCloud is already removed. Finish an interrupted removal or restore first, with the
+  version that started it. Restore GoodCloud before you downgrade FYGC. See the
+  [1.1.0 release notes](https://github.com/RemoteToHome-io/gl-fygc-helper/releases/tag/v1.1.0) and
+  [its README](https://github.com/RemoteToHome-io/gl-fygc-helper#update-fygc-before-upgrading-your-firmware).
 - Read FYGC's own [README](https://github.com/RemoteToHome-io/gl-fygc-helper#readme) before you
   install it.
 

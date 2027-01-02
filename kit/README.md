@@ -146,9 +146,10 @@ only `wget` available. Both gave the two files with the checksums in `KEYRING`.
 
 ### Started by a plug-in
 
-FYGC Helper 1.2.1 is the first plug-in that carries this kit, with keyring 1.1.0. These results are
-from the FYGC Helper project's own tests on a GL-MT3000 on 2027-01-02 (UTC); this project has not
-rerun them. In both, the kit was started from the plug-in's panel, after the owner confirmed.
+FYGC Helper 1.2.1 was the first version of FYGC Helper published on this feed with the setup kit
+(keyring 1.1.0). These results are from the FYGC Helper project's own tests on a GL-MT3000 on
+2027-01-02 (UTC); this project has not rerun them. In both, the kit was started from the plug-in's
+panel, after the owner confirmed.
 
 | Starting state | What the plug-in reported | Afterwards |
 | --- | --- | --- |

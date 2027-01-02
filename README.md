@@ -199,6 +199,11 @@ mind.
   protects the index in transit.
 - **`apk` files carry no signature of their own.** The signed index vouches for them.
 - **Signing keys are not kept on GitHub or in CI.** The maintainer signs each release by hand.
+- **Reserve keys.** From version 1.1.0 the keyring also installs one reserve key for `opkg` and one
+  for `apk`. Your router trusts them, and no ordinary release is signed with them. Their private
+  halves are kept apart from the working keys. If the working keys are ever lost or stolen, one
+  release switches the feed to the reserve keys and ships a keyring without the lost ones. See
+  [reserve keys and recovery](docs/runbooks/keys.md#8-reserve-keys-and-recovery).
 - **The website is not signed.** It is generated at release time and checked before publication, but
   a checksum shown on a page cannot by itself prove the page is genuine. Compare the keys with
   [`keys/FINGERPRINTS`](keys/FINGERPRINTS) in this repository.
@@ -216,13 +221,16 @@ of universal compatibility.
 ## Verifying the keys
 
 The public keys and their fingerprints are in [`keys/`](keys/) and
-[`keys/FINGERPRINTS`](keys/FINGERPRINTS). The keyring installs the same keys on your router.
+[`keys/FINGERPRINTS`](keys/FINGERPRINTS). The keyring installs the same keys on your router. The
+lines that start with `usign-reserve` and `apk-reserve` are the reserve keys.
 
 The [keys runbook](docs/runbooks/keys.md) explains how to:
 
 - [check a key](docs/runbooks/keys.md#4-checking-a-key) against the published fingerprints;
 - understand [a key rotation](docs/runbooks/keys.md#5-rotating-a-key);
-- find and remove [retired keys](docs/runbooks/keys.md#6-retired-keys).
+- find and remove [retired keys](docs/runbooks/keys.md#6-retired-keys);
+- check the [reserve keys' proof files](docs/runbooks/keys.md#8-reserve-keys-and-recovery) in
+  [`reserve-proof/`](reserve-proof/), and read what happens after a key loss.
 
 ## Which packages are accepted
 

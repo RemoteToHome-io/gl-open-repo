@@ -496,11 +496,20 @@ apk add gl-open-repo-keyring</code></pre>
     <dt>apk key</dt><dd><code>@@APK_KEY_IDS@@</code></dd>
     <dt>Keyring</dt><dd>version @@KEYRING_VERSION@@</dd>
   </dl>
+  <p>From version 1.1.0 the keyring also installs one reserve key of each kind. Your router trusts them, and no
+  ordinary release is signed with them. They are kept apart from the working keys. If the working keys are ever
+  lost or stolen, one release switches the feed to the reserve keys and publishes a keyring without the lost
+  ones.</p>
+  <dl>
+    <dt>opkg reserve key</dt><dd><code>16fb5a9ff82b3d43</code></dd>
+    <dt>apk reserve key</dt><dd><code>82f413321cb64c56283829951c969f0a</code></dd>
+  </dl>
   <p><strong>This page is not signed.</strong> A fingerprint or checksum shown here cannot prove that the page
   itself is genuine. Compare the fingerprints with the copy in the project's GitHub repository:</p>
   <ul>
     <li><a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/keys/FINGERPRINTS">keys/FINGERPRINTS</a></li>
     <li><a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/docs/runbooks/keys.md">How to check a key</a></li>
+    <li><a href="https://github.com/RemoteToHome-io/gl-open-repo/blob/main/docs/runbooks/keys.md#8-reserve-keys-and-recovery">Reserve keys and what happens after a key loss</a></li>
   </ul>
   <h3>How packages are published</h3>
   <ul>

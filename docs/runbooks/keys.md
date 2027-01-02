@@ -1,8 +1,9 @@
 # Signing Keys
 
 This feed signs its package indexes so a router can tell a genuine update from a tampered one.
-This document describes the two keys involved, where the public halves live, how to check one
-against the published record, how a rotation works, and what a rotation does not protect against.
+This document describes the two keys involved and their reserve keys, where the public halves
+live, how to check one against the published record, how a rotation works, what a rotation does not
+protect against, and what happens if the signing keys are lost or stolen (section 8).
 
 ## 1. The Two Keys
 
@@ -28,6 +29,11 @@ The current set of keys is also recorded in `keys/FINGERPRINTS`, one line per ke
 `usign <fingerprint>` for the usign key, and one `apk <keyid>` line for each apk key currently
 trusted.
 
+From keyring 1.1.0 there is also one **reserve key** of each kind. Its public file is named the same
+way and sits beside the working keys, and `keys/FINGERPRINTS` lists it after them, on a line reading
+`usign-reserve <fingerprint>` or `apk-reserve <keyid>`. Routers trust a reserve key, and no ordinary
+release is signed with one. Section 8 says what they are for.
+
 ## 2. Where the Public Keys Live
 
 The public halves of every current key are published in two places that should always agree:
@@ -36,7 +42,8 @@ The public halves of every current key are published in two places that should a
 - `https://gl-repo.remotetohome.io/keys/`, alongside `keys/FINGERPRINTS` at the same location.
 
 A router gets its copy of these keys from the `gl-open-repo-keyring` package, which installs the
-usign key to `/etc/opkg/keys/` and every current apk key to `/etc/apk/keys/`.
+usign key to `/etc/opkg/keys/` and every current apk key to `/etc/apk/keys/`. From version 1.1.0 it
+installs the reserve keys to the same two directories.
 
 ## 3. How Private Keys Are Handled
 
@@ -45,6 +52,9 @@ time. Afterward they are kept in the owner's encrypted KeePassXC database. They 
 for a signing run, into a private directory of the owner's account, and deleted when that run's step
 ends. The database is replicated and backed up, so the loss of one machine does not lose the keys.
 They never enter any repository or any CI system.
+
+The reserve keys' private halves are not kept with the working ones. They are in a separate encrypted
+database, which is opened only after a loss (section 8).
 
 ## 4. Checking a Key
 
@@ -59,7 +69,9 @@ changing to match. Recompute the key's identity from its actual contents, and co
 usign -F -p /etc/opkg/keys/<name>
 ```
 
-The result must equal the file's own name, and must match the `usign` line in `keys/FINGERPRINTS`:
+The result must equal the file's own name, and must match the `usign` line in `keys/FINGERPRINTS`.
+For the reserve key, put `usign-reserve <fingerprint>` in place of `usign <fingerprint>` in the
+check below:
 
 ```
 (
@@ -97,7 +109,8 @@ rm -f "$der"
 ```
 
 The result must equal the `<keyid>` in the file's own name, and must match an `apk` line in
-`keys/FINGERPRINTS`:
+`keys/FINGERPRINTS`. For the reserve key, put `apk-reserve <keyid>` in place of `apk <keyid>` in
+the check below:
 
 ```
 (
@@ -150,9 +163,10 @@ A rotation replaces the apk key. It runs in five steps:
 - If the **old** key is the one that was compromised, the new key and the new keyring reach a
   router only inside an index that is still signed by the old, compromised key — that is what the
   overlap period is for. Whoever holds the stolen key can use that same window to publish their
-  own signed "keyring update." This procedure does not defend against that. The only mitigation is
-  checking a key's fingerprint against a source outside this feed, and that check is not built.
-- The usign key is not rotated by this procedure, and no procedure for rotating it is defined.
+  own signed "keyring update." This procedure does not defend against that. A stolen key is
+  answered with the reserve keys instead (section 8).
+- The usign key is not rotated by this procedure. It changes only in a recovery (section 8), where
+  the reserve usign key takes its place.
   Whether a router checks the opkg index signature depends on its firmware: opkg checks it only
   when `check_signature` is set in `/etc/opkg.conf`. This feed does not set it; the firmware does or
   does not. GL-MT3000 firmware 4.11.5 sets it and refuses this feed's index without the key, and
@@ -173,9 +187,9 @@ ls /etc/apk/keys/
 ```
 
 For each `gl-open-repo-<keyid>.pem` file, check whether its `<keyid>` still appears as an `apk`
-line in the current `keys/FINGERPRINTS` (section 4 shows how to recompute the id from the file
-itself, if you want to confirm the name matches its contents too). Anything installed that is no
-longer listed is retired; remove it:
+or `apk-reserve` line in the current `keys/FINGERPRINTS` (section 4 shows how to recompute the id
+from the file itself, if you want to confirm the name matches its contents too). Anything installed
+that is no longer listed is retired; remove it:
 
 ```
 rm /etc/apk/keys/gl-open-repo-<keyid>.pem
@@ -203,7 +217,7 @@ for f in /etc/apk/keys/gl-open-repo-*.pem; do
     [ -e "$f" ] || continue
     id=$(basename "$f" .pem); id=${id#gl-open-repo-}
     rc=0
-    printf '%s\n' "$current" | grep -qxF "apk $id" || rc=$?
+    printf '%s\n' "$current" | grep -qxF -e "apk $id" -e "apk-reserve $id" || rc=$?
     case $rc in
         0) echo "current : $f" ;;
         1) echo "RETIRED : $f (remove it)" ;;
@@ -223,6 +237,10 @@ is refused too. An `ERROR` line means nothing on that run can be trusted: remove
 a key printed as `RETIRED` before the error. Otherwise, no output at all means either nothing is
 installed under `/etc/apk/keys/`, or this firmware has no such directory (both are normal on
 opkg-only firmware).
+
+The usign key has no such loop, because there is one working usign key and at most one reserve:
+compare the files in `/etc/opkg/keys/` that are not the firmware's own with the `usign` and
+`usign-reserve` lines by eye, recomputing each fingerprint as in section 4.
 
 ## 7. Known Limitations
 
@@ -251,3 +269,79 @@ These are known limitations, not promises to fix:
   section 9 step 7 records how opkg fetches and whether that tool refuses a certificate issued for
   a different name (a name check, with a negative control); it does not test an untrusted or
   expired certificate chain.
+- **On opkg firmware, installing the keyring changes the `/etc/opkg` directory itself.** On a
+  GL-MT3000 with 4.11.5, a test build of this keyring left `/etc/opkg` with mode 755, where the
+  firmware had 775, and with a time stamp of 1970-01-01 UTC: opkg applied the package's own
+  directory entries to directories that already existed. Removing the package then left an empty
+  `/etc/apk/keys` directory behind. Seen once, on 2027-01-01.
+
+## 8. Reserve Keys and Recovery
+
+The reserve keys exist for one case: the working private keys are lost, or someone else has them.
+
+**What they are.** One usign key and one apk key, made separately from the working keys. Their
+public halves are in `keys/`, listed in `keys/FINGERPRINTS` as `usign-reserve` and `apk-reserve`,
+and installed by keyring 1.1.0 and later. Their private halves are kept apart from the working ones
+(section 3). No ordinary release is signed with them, and the release tooling refuses an index that
+one of them signed.
+
+**Proof that the private halves exist.** When the pair was made, each private key signed one small
+fixed object. Those are in [`reserve-proof/`](../../reserve-proof/): a one-line text with its usign
+signature, and a small apk package. From the repository's root:
+
+```
+usign -V -m reserve-proof/gl-open-repo-reserve-proof-2027.txt \
+      -x reserve-proof/gl-open-repo-reserve-proof-2027.txt.sig -p keys/<usign-reserve fingerprint>
+```
+
+prints `OK`, and with a directory that holds only the reserve apk key's file:
+
+```
+apk --no-network --keys-dir <that directory> verify reserve-proof/gl-open-repo-reserve-proof-2027-1-r0.apk
+```
+
+prints `OK` for the package (apk-tools 3.0.8). With the working keys in their place, both fail. This
+shows that each reserve public key belongs to a private key that existed when the pair was made. It
+does not show where that private key is kept now.
+
+**What a recovery is.** One release switches the feed to the reserve keys:
+
+1. Both indexes are signed with the former reserve keys only. The usign key and the apk key switch
+   together.
+2. A new keyring is published with that release. It lists the former reserve keys as the working
+   keys and no longer ships the lost keys.
+3. The release is announced, with the fingerprints that now sign.
+
+Every published version stays in the feed; only the signatures and the keyring change.
+
+**What a router's owner does after one.** Upgrade the keyring, so that the lost key is no longer
+trusted:
+
+- `opkg`: `opkg update`, then `opkg upgrade gl-open-repo-keyring`.
+- `apk`: `apk update`, then `apk add gl-open-repo-keyring`, then `apk upgrade gl-open-repo-keyring`.
+  The `apk add` matters: a keyring that was first installed from a downloaded file is tied to that
+  file, and `apk upgrade` alone skipped it without a message.
+
+**What was tested.** On 2027-01-01, on a GL-MT3000, with test keys made for the purpose and test
+builds of this keyring, one run each, the test feeds read from a folder on the router:
+
+| | `opkg`, firmware 4.11.5 | `apk`, firmware 4.11.2-op25 |
+|---|---|---|
+| Two keys of the kind installed: an index signed by either one | accepted | accepted |
+| An index signed by a key that is not installed | refused | refused |
+| Keyring upgrade to a version without the first key | that key's file was removed | that key's file was removed |
+| After it, an index signed by the removed key | refused | refused |
+
+**Limits.**
+
+- A router with a keyring older than 1.1.0 does not hold the reserve keys. After a recovery it
+  refuses the feed (on firmware that checks signatures) until its owner installs the new keyring
+  from its downloaded file, as for a first install.
+- Until a router has the recovery keyring, it still trusts the lost key. Whoever holds a stolen key
+  can sign an index with it; to get that index to a router they would also have to serve it in place
+  of the feed.
+- On `opkg` firmware that does not set `check_signature`, none of this changes anything: no index
+  signature is checked there (section 7).
+- If the reserve private keys are lost or stolen together with the working ones, there is no
+  recovery by this route.
+- After a recovery the feed has no reserve until a later keyring adds a new one.
